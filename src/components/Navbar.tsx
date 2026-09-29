@@ -56,7 +56,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentTab, onSelectTab }) => {
           <div>
             <div className="flex items-center gap-1.5">
               <span className="font-display font-black text-xl text-slate-900 tracking-tight leading-none">
-                KeySprout
+                Typing-iFa
               </span>
               <span className="text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">
                 100% Free

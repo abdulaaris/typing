@@ -143,7 +143,7 @@ export const CURRICULUM_UNITS: Unit[] = [
         description: 'Complete the top row with W, O, and P for cute pet words!',
         tips: 'Ring fingers reach to W and O. Pinky reaches to P.',
         textToType: 'puppy kitten playful paw tail bark purr sleep play pet',
-        funFact: 'Puppies and kittens love snoozing on warm keyboards, but KeySprout is for you!',
+        funFact: 'Puppies and kittens love snoozing on warm keyboards, but Typing-iFa is for you!',
       },
     ],
   },

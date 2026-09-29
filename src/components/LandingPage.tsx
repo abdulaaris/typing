@@ -109,7 +109,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-slate-900 leading-tight tracking-tight font-display">
                 Typing is Fun with{' '}
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500">
-                  KeySprout!
+                  Typing-iFa!
                 </span>
               </h1>
 
@@ -275,7 +275,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </h2>
             <p className="text-sm sm:text-base text-slate-500 mt-2">
               Unlike other platforms that charge monthly subscriptions or bombard children with
-              distracting ads, KeySprout gives you every pro feature with zero paywalls.
+              distracting ads, Typing-iFa gives you every pro feature with zero paywalls.
             </p>
           </div>
 
@@ -485,7 +485,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       <footer className="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500">
         <div className="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-2 font-bold text-slate-700">
-            <span>🌱 KeySprout Elementary Typing Academy</span>
+            <span>🌱 Typing-iFa Elementary Typing Academy</span>
             <span className="text-slate-300">·</span>
             <span className="text-emerald-600">100% Free Forever</span>
           </div>

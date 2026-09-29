@@ -290,7 +290,7 @@ export const SpeedTest: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                 </div>
 
                 <h2 className="text-xs uppercase tracking-widest font-extrabold text-amber-600">
-                  KeySprout Elementary Typing Academy
+                  Typing-iFa Elementary Typing Academy
                 </h2>
                 <h1 className="text-2xl sm:text-4xl font-black text-slate-900 mt-1 mb-2 font-display">
                   Certificate of Achievement
@@ -349,7 +349,7 @@ export const SpeedTest: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                   </div>
                   <div>
                     <span className="block font-bold text-amber-500 font-display">
-                      KeySprout Official
+                      Typing-iFa Official
                     </span>
                     <span className="text-[10px]">Academy Instructor</span>
                   </div>
