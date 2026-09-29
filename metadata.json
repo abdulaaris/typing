@@ -1,0 +1,6 @@
+{
+  "name": "KeySprout - Elementary Typing Academy",
+  "description": "Gamified typing lessons, sound effects, hand guides, and games for elementary students. 100% free with all premium features unlocked.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
