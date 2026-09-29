@@ -96,7 +96,7 @@ export const AVATAR_OPTIONS = [
   { id: 'unicorn', emoji: '🦄', label: 'Sparkle' },
 ];
 
-const STORAGE_KEY = 'keysprout_student_profile_v1';
+const STORAGE_KEY = 'keysprout_student_profile_v2';
 
 export function getStudentProfile(): StudentProfile {
   try {
@@ -108,19 +108,17 @@ export function getStudentProfile(): StudentProfile {
     // Fallback
   }
 
-  // Default kid profile
+  // Fresh student profile - zero fake stats, completely genuine progress
   const defaultProfile: StudentProfile = {
     id: 'student-1',
-    name: 'Leo',
+    name: 'Young Typer',
     grade: 'Grade 2',
     avatar: '🦖',
-    totalStars: 4,
-    totalWordsTyped: 48,
-    highestWpm: 18,
-    completedLessons: {
-      'u1-l1': { stars: 3, bestWpm: 16, accuracy: 98 },
-    },
-    unlockedBadges: ['first-step'],
+    totalStars: 0,
+    totalWordsTyped: 0,
+    highestWpm: 0,
+    completedLessons: {},
+    unlockedBadges: [],
     lastActive: new Date().toISOString(),
   };
 

@@ -39,6 +39,7 @@ export const ProgressDashboard: React.FC<{ onStartLesson: (lessonId: string) => 
 
   const handleResetData = () => {
     if (window.confirm('Are you sure you want to reset your practice stats and start fresh?')) {
+      localStorage.removeItem('keysprout_student_profile_v2');
       localStorage.removeItem('keysprout_student_profile_v1');
       const fresh = getStudentProfile();
       setProfile(fresh);
@@ -252,6 +253,28 @@ export const ProgressDashboard: React.FC<{ onStartLesson: (lessonId: string) => 
               {profile.unlockedBadges.length} of {ALL_BADGES.length} Unlocked
             </span>
           </div>
+
+          {profile.unlockedBadges.length === 0 && (
+            <div className="mb-6 p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <span className="text-2xl">🌱</span>
+                <div>
+                  <h4 className="text-xs sm:text-sm font-bold text-amber-900">
+                    Your trophy room is ready to bloom!
+                  </h4>
+                  <p className="text-[11px] text-amber-700">
+                    Complete your first typing lesson or pop balloons to unlock your very first shiny badges.
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => onStartLesson('u1-l1')}
+                className="shrink-0 px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-extrabold text-xs shadow-xs transition-transform active:scale-95"
+              >
+                Start First Lesson →
+              </button>
+            </div>
+          )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
             {ALL_BADGES.map((badge) => {
