@@ -12,6 +12,18 @@ interface LandingPageProps {
   onViewCurriculum: () => void;
 }
 
+const IFA_TOOLS = [
+  { name: 'ColoriFa', url: 'https://colorifa.vercel.app/' },
+  { name: 'TypiFa', url: 'https://typifa.vercel.app/' },
+  { name: 'QRForge Ai', url: 'https://qrcod-pied-three.vercel.app/' },
+  { name: 'Capital Case', url: 'https://capital-case-seven.vercel.app/' },
+  { name: 'Typing-iFa', url: 'https://typingifa.vercel.app/' },
+  { name: 'KanVarter', url: 'https://kanvarter.vercel.app/' },
+  { name: 'iFa Sports Studio', url: 'https://ifasports.web.app/app/' },
+  { name: 'DropiFa', url: 'https://dropifa.vercel.app/' },
+  { name: 'MousiFa', url: 'https://mousifa.vercel.app/' },
+];
+
 const PRACTICE_SENTENCE = 'f j f j happy kid';
 const DEMO_SENTENCES = ['iFa Design', 'Typing-iFa'];
 const rows = ['QWERTYUIOP-','ASDFGHJKL','ZXCVBNM'];
@@ -185,7 +197,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         <div><ShieldCheck size={22}/><span><b>Made for learning</b><small>Free practice with locally saved progress.</small></span></div>
       </section>
       <section className="home-final"><div><span className="home-kicker">YOUR NEXT KEY IS HERE</span><h2>Ready when you are.</h2><p>Take the first step towards confident typing.</p></div><button onClick={onStartLesson} className="primary-action">Start learning <Play fill="currentColor" size={17}/></button></section>
-      <footer className="home-footer"><Brand/><span>© {new Date().getFullYear()} Typing-iFa · Made by i-Fa Design</span><div><button onClick={onViewCurriculum}>Lessons</button><button onClick={onExploreGames}>Games</button><button onClick={onTakeSpeedTest}>Speed test</button></div></footer>
+      <footer className="home-footer" style={{flexWrap:'wrap'}}>
+        <Brand/>
+        <span>© {new Date().getFullYear()} Typing-iFa · Made by i-Fa Design</span>
+        <div><button onClick={onViewCurriculum}>Lessons</button><button onClick={onExploreGames}>Games</button><button onClick={onTakeSpeedTest}>Speed test</button></div>
+        <nav aria-label="Explore iFa tools" className="flex w-full flex-wrap items-center gap-x-4 gap-y-1 border-t border-[#dce5de] pt-3 text-xs">
+          <span className="font-bold text-[#345649] whitespace-nowrap">Explore iFa tools</span>
+          {IFA_TOOLS.map(({name,url}) => (
+            <a key={name} href={url} target={name === 'Typing-iFa' ? undefined : '_blank'} rel="noopener noreferrer"
+              aria-current={name === 'Typing-iFa' ? 'page' : undefined}
+              className="whitespace-nowrap rounded-sm py-1 font-medium text-[#537063] hover:text-[#1d5948] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#36745d]">{name}</a>
+          ))}
+        </nav>
+      </footer>
     </div>
   );
 };
