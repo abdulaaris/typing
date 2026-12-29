@@ -175,7 +175,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentTab, onSelectTab }) => {
                   : soundTheme === 'typewriter'
                   ? 'Typewriter'
                   : soundTheme === 'laptop'
-                  ? 'Laptop'
+                  ? 'Soft keys'
                   : 'Bubble'}
               </span>
               <ChevronDown
@@ -212,9 +212,9 @@ export const Navbar: React.FC<NavbarProps> = ({ currentTab, onSelectTab }) => {
                     Keyboard Sound Theme
                   </span>
                   {[
-                    { id: 'typing-com' as const, name: 'Typing.com Mechanical', tag: 'Signature' },
+                    { id: 'typing-com' as const, name: 'Real Mechanical', tag: 'Recorded' },
                     { id: 'typewriter' as const, name: 'Vintage Typewriter', tag: 'Clack' },
-                    { id: 'laptop' as const, name: 'Modern Laptop', tag: 'Chiclet' },
+                    { id: 'laptop' as const, name: 'Soft Keyboard', tag: 'Quiet' },
                     { id: 'bubble' as const, name: 'Playful Bubble Pop', tag: 'Fun' },
                   ].map((t) => (
                     <button
@@ -261,6 +261,9 @@ export const Navbar: React.FC<NavbarProps> = ({ currentTab, onSelectTab }) => {
                     </button>
                   </div>
                 </div>
+                <p className="mt-3 text-[10px] text-slate-500 leading-relaxed">
+                  Keyboard sounds from <a href="https://mechvibes.com" target="_blank" rel="noopener noreferrer" className="underline">Mechvibes</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" className="underline">CC BY 4.0</a> · edited recordings.
+                </p>
               </div>
             )}
           </div>

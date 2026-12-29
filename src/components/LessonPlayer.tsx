@@ -167,7 +167,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
       // Handle Backspace to correct mistakes or step back
       if (e.key === 'Backspace') {
         e.preventDefault();
-        soundFx.playCorrectKey(0, false);
+        soundFx.playCorrectKey(0, false, 'Backspace');
 
         if (mistakeIndex !== null) {
           // Erase the active mistake!
@@ -207,7 +207,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
         setIsLastMistake(false);
         setMistakeIndex(null);
         setWrongKeyTyped(null);
-        soundFx.playCorrectKey(newCombo, e.key === ' ');
+        soundFx.playCorrectKey(newCombo, e.key === ' ', e.code);
 
         if (newCombo > 0 && newCombo % 15 === 0) {
           soundFx.playComboCheer();

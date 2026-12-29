@@ -92,8 +92,11 @@ export const SpeedTest: React.FC<{ onBack: () => void }> = ({ onBack }) => {
     const lastChar = val[val.length - 1];
     const expectedChar = passage[val.length - 1];
 
-    if (lastChar === expectedChar) {
-      soundFx.playCorrectKey(0, lastChar === ' ');
+    if (val.length < typedText.length) {
+      soundFx.playCorrectKey(0, false, 'Backspace');
+    } else if (lastChar === expectedChar) {
+      const code = /^[a-z]$/i.test(lastChar || '') ? 'Key' + lastChar.toUpperCase() : undefined;
+      soundFx.playCorrectKey(0, lastChar === ' ', code);
     } else {
       soundFx.playErrorKey();
     }

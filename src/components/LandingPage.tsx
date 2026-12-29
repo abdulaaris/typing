@@ -42,7 +42,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
   const handleDemoKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Backspace') {
-      soundFx.playCorrectKey(0, false);
+      soundFx.playCorrectKey(0, false, 'Backspace');
       setIsDemoMistake(false);
       setDemoTyped((prev) => prev.slice(0, -1));
       return;
@@ -61,7 +61,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
     const expected = DEMO_SENTENCE[nextIndex];
     if (e.key === expected) {
-      soundFx.playCorrectKey(demoStreak + 1, e.key === ' ');
+      soundFx.playCorrectKey(demoStreak + 1, e.key === ' ', e.code);
       setDemoStreak((s) => s + 1);
       setIsDemoMistake(false);
       setDemoTyped((prev) => prev + e.key);

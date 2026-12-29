@@ -408,8 +408,8 @@ export const ProgressDashboard: React.FC<{ onStartLesson: (lessonId: string) => 
             <div className="flex items-center gap-2">
               <Volume2 className="w-5 h-5 text-amber-500" />
               <div>
-                <h4 className="font-bold text-slate-900 text-sm">Typing Audio Studio (Typing.com Style)</h4>
-                <p className="text-xs text-slate-500">Realistic mechanical switch clicks, deep spacebar thuds, and error buzzers.</p>
+                <h4 className="font-bold text-slate-900 text-sm">Typing Audio Studio</h4>
+                <p className="text-xs text-slate-500">Real mechanical key recordings, a distinct spacebar sound, and error feedback.</p>
               </div>
             </div>
             <button
@@ -425,9 +425,9 @@ export const ProgressDashboard: React.FC<{ onStartLesson: (lessonId: string) => 
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-bold text-slate-700">Audio Theme:</span>
               {[
-                { id: 'typing-com' as const, label: 'Typing.com Mechanical' },
+                { id: 'typing-com' as const, label: 'Real Mechanical' },
                 { id: 'typewriter' as const, label: 'Vintage Typewriter' },
-                { id: 'laptop' as const, label: 'Modern Laptop' },
+                { id: 'laptop' as const, label: 'Soft Keyboard' },
                 { id: 'bubble' as const, label: 'Playful Bubble' },
               ].map((th) => (
                 <button
@@ -455,7 +455,7 @@ export const ProgressDashboard: React.FC<{ onStartLesson: (lessonId: string) => 
                 onClick={() => soundFx.playCorrectKey(0, true)}
                 className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-xl font-bold text-slate-800"
               >
-                Spacebar Thud ␣
+                Spacebar ␣
               </button>
               <button
                 onClick={() => soundFx.playErrorKey()}
