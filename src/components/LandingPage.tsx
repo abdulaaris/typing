@@ -1,9 +1,9 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
 import { soundFx } from '../utils/soundEffects';
 import { CURRICULUM_UNITS } from '../data/lessonsData';
 import { Brand } from './Brand';
-import { ArrowRight, ArrowUpRight, BookOpen, CircleCheck, Clock3, Gamepad2, GraduationCap, Keyboard, LockKeyhole, Medal, Play, ShieldCheck, Volume2, VolumeX } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BookOpen, CircleCheck, Clock3, Gamepad2, GraduationCap, Keyboard, LockKeyhole, Medal, Pause, Play, ShieldCheck, Volume2, VolumeX } from 'lucide-react';
 
 interface LandingPageProps {
   onStartLesson: () => void;
@@ -12,8 +12,9 @@ interface LandingPageProps {
   onViewCurriculum: () => void;
 }
 
-const DEMO_SENTENCE = 'f j f j happy kid';
-const rows = ['QWERTYUIOP','ASDFGHJKL','ZXCVBNM'];
+const PRACTICE_SENTENCE = 'f j f j happy kid';
+const DEMO_SENTENCES = ['iFa Design', 'Typing-iFa'];
+const rows = ['QWERTYUIOP-','ASDFGHJKL','ZXCVBNM'];
 
 export const LandingPage: React.FC<LandingPageProps> = ({
   onStartLesson, onExploreGames, onTakeSpeedTest, onViewCurriculum,
@@ -21,12 +22,43 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   const [demoTyped, setDemoTyped] = useState('');
   const [demoStreak, setDemoStreak] = useState(0);
   const [isDemoMistake, setIsDemoMistake] = useState(false);
+  const [phraseIndex, setPhraseIndex] = useState(0);
+  const [pressedKey, setPressedKey] = useState<string | null>(null);
+  const [paused, setPaused] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [isMuted, setIsMuted] = useState(soundFx.getIsMuted());
   const [focused,setFocused] = useState(false);
   const demoInputRef = useRef<HTMLInputElement>(null);
   const totalLessons = CURRICULUM_UNITS.reduce((sum, unit) => sum + unit.lessons.length, 0);
-  const next = DEMO_SENTENCE[demoTyped.length];
-  const progress = Math.round(demoTyped.length / DEMO_SENTENCE.length * 100);
+  const sentence = focused ? PRACTICE_SENTENCE : DEMO_SENTENCES[phraseIndex];
+  const next = sentence[demoTyped.length];
+  const progress = Math.round(demoTyped.length / sentence.length * 100);
+  const highlightedKey = pressedKey ?? (focused ? next : null);
+  const isShift = !!pressedKey && /[A-Z]/.test(pressedKey);
+
+  // Only automatic typing is silent. Manual practice and actual lessons
+  // retain their existing recorded keyboard audio and sound settings.
+  useEffect(() => {
+    if (focused || paused) return;
+    const timer = window.setTimeout(() => {
+      if (pressedKey !== null) {
+        setPressedKey(null);
+      } else if (demoTyped.length >= sentence.length) {
+        setPhraseIndex(i => (i + 1) % DEMO_SENTENCES.length);
+        setDemoTyped('');
+        setDemoStreak(0);
+      } else {
+        setPressedKey(sentence[demoTyped.length]);
+        setDemoTyped(sentence.slice(0, demoTyped.length + 1));
+        setDemoStreak(demoTyped.length + 1);
+      }
+    }, pressedKey !== null ? 115 : demoTyped.length === sentence.length ? 1250 : demoTyped.length === 0 ? 380 : 105);
+    return () => window.clearTimeout(timer);
+  }, [focused, paused, pressedKey, demoTyped, sentence]);
+
+  const pressStyle = (key: string): React.CSSProperties =>
+    pressedKey?.toUpperCase() === key || (key === 'SHIFT' && isShift)
+      ? { transform: 'translateY(3px) scale(0.96)', boxShadow: '0 0 0 #6c9e50', transition: 'transform 70ms, box-shadow 70ms' }
+      : { transition: 'transform 100ms, background 90ms, box-shadow 100ms' };
 
   const applyDemoKey = (key: string, code?: string) => {
     if (key === 'Backspace') {
@@ -37,17 +69,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({
     }
     if (key.length !== 1) return;
     const index = demoTyped.length;
-    if (index >= DEMO_SENTENCE.length) {
+    if (index >= sentence.length) {
       setDemoTyped('');
       setDemoStreak(0);
       return;
     }
-    if (key === DEMO_SENTENCE[index]) {
+    if (key === sentence[index]) {
       soundFx.playCorrectKey(demoStreak + 1, key === ' ', code);
       setDemoStreak(s => s + 1);
       setIsDemoMistake(false);
       setDemoTyped(prev => prev + key);
-      if (index + 1 === DEMO_SENTENCE.length) {
+      if (index + 1 === sentence.length) {
         soundFx.playVictoryFanfare();
         confetti({ particleCount: 55, spread: 65, colors: ['#b9f377','#1c8b70','#ffffff'] });
       }
@@ -63,9 +95,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({
     if (e.ctrlKey || e.altKey || e.metaKey) return;
     if (e.key !== 'Backspace' && e.key.length !== 1) return;
     e.preventDefault();
-    applyDemoKey(e.key,e.code);
+    applyDemoKey(e.key, e.code);
   };
-  const toggleSound = () => setIsMuted(soundFx.toggleMute());
+
+  const resetDemo = () => {
+    setPressedKey(null);
+    setDemoTyped('');
+    setDemoStreak(0);
+    setIsDemoMistake(false);
+  };
 
   const pathways = [
     { id: '01', title: 'Guided lessons', desc: 'Build muscle memory one key at a time, with interactive hand placement and a structured curriculum.', meta: totalLessons + ' progressive lessons', icon: BookOpen, action: onViewCurriculum, color: 'sage' },
@@ -93,22 +131,33 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
           <div className={'practice-studio' + (focused ? ' is-focused' : '')} aria-label="Live typing practice">
             <div className="studio-header">
-              <div className="studio-label"><span className="studio-icon"><Keyboard size={21}/></span><span><b>Practice studio</b><small>LIVE INTERACTIVE DEMO</small></span></div>
-              <button className="studio-sound" onClick={toggleSound} aria-pressed={!isMuted}>{isMuted ? <VolumeX size={15}/> : <Volume2 size={15}/>} {isMuted ? 'Sound off' : 'Sound on'}</button>
+              <div className="studio-label"><span className="studio-icon"><Keyboard size={21}/></span><span><b>Practice studio</b><small>{focused ? 'INTERACTIVE DEMO' : 'SILENT AUTO DEMO'}</small></span></div>
+              <button className="studio-sound" onMouseDown={e=>{if(focused) e.preventDefault();}} onClick={() => {
+                if (focused) { setIsMuted(soundFx.toggleMute()); demoInputRef.current?.focus(); }
+                else { setPressedKey(null); setPaused(p => !p); }
+              }} aria-label={focused ? (isMuted ? 'Enable typing sounds' : 'Mute typing sounds') : paused ? 'Play demo animation' : 'Pause demo animation'}
+                aria-pressed={focused ? !isMuted : paused}>
+                {focused ? (isMuted ? <VolumeX size={15}/> : <Volume2 size={15}/>) : paused ? <Play size={14}/> : <Pause size={14}/>}
+                {focused ? (isMuted ? 'Sound off' : 'Sound on') : paused ? 'Play demo' : 'Pause demo'}
+              </button>
             </div>
             <div className="studio-display" onClick={() => demoInputRef.current?.focus()} role="group" aria-label="Click to type the practice sentence">
-              <div className="studio-display-top"><span><span className="live-dot"/> {demoTyped.length === DEMO_SENTENCE.length ? 'COMPLETED' : 'HOME ROW • WARM UP'}</span><span>{demoTyped.length}/{DEMO_SENTENCE.length}</span></div>
+              <div className="studio-display-top"><span><span className="live-dot"/> {demoTyped.length === sentence.length ? 'COMPLETED' : focused ? 'HOME ROW • WARM UP' : 'AUTO TYPE • SILENT'}</span><span>{demoTyped.length}/{sentence.length}</span></div>
               <div className="studio-phrase" aria-hidden="true">
-                {DEMO_SENTENCE.split('').map((ch, i) => (
-                  <span key={i} className={'studio-char' + (i < demoTyped.length ? ' typed' : i === demoTyped.length ? (isDemoMistake ? ' current wrong' : ' current') : '')}>{ch === ' ' ? (i === demoTyped.length ? '␣' : '\u00A0') : ch}</span>
+                {sentence.split('').map((ch, i) => (
+                  <span key={i} className={'studio-char' + (i < demoTyped.length ? ' typed' : i === demoTyped.length && focused ? (isDemoMistake ? ' current wrong' : ' current') : '')}
+                    style={!focused && i >= demoTyped.length ? {color: 'transparent', position: 'relative'} : undefined}>
+                    {ch === ' ' ? (i === demoTyped.length && focused ? '␣' : '\u00A0') : ch}
+                    {!focused && i === demoTyped.length && <i style={{position: 'absolute', left: 2, width: 2, height: '80%', borderRadius: 2, background: '#b9f377'}} />}
+                  </span>
                 ))}
               </div>
-              <div className={'studio-hint' + (isDemoMistake ? ' wrong' : '')}>{demoTyped.length === DEMO_SENTENCE.length ? 'Great work! Press any key to try again.' : isDemoMistake ? 'Try the highlighted key again.' : focused ? 'Keep going. Follow the highlighted key.' : 'Click here and start typing.'}</div>
-              <input ref={demoInputRef} type="text" value="" onChange={e=>{const key=e.target.value.slice(-1); if(key) applyDemoKey(key);}} onKeyDown={handleDemoKey} onFocus={()=>setFocused(true)} onBlur={()=>setFocused(false)} className="studio-input" aria-label="Interactive demo typing input" autoComplete="off" autoCapitalize="off" spellCheck={false}/>
+              <div className={'studio-hint' + (isDemoMistake ? ' wrong' : '')}>{focused ? (demoTyped.length === sentence.length ? 'Great work! Press any key to try again.' : isDemoMistake ? 'Try the highlighted key again.' : 'Keep going. Follow the highlighted key.') : <span style={{display:'inline-flex', gap:6, alignItems:'center'}}><VolumeX size={13}/> Silent animation · Click here to try typing</span>}</div>
+              <input ref={demoInputRef} type="text" value="" onChange={e=>{const key=e.target.value.slice(-1); if(key) applyDemoKey(key);}} onKeyDown={handleDemoKey} onFocus={()=>{resetDemo();setFocused(true);}} onBlur={()=>{resetDemo();setPhraseIndex(0);setFocused(false);}} className="studio-input" aria-label="Interactive demo typing input" autoComplete="off" autoCapitalize="off" spellCheck={false}/>
             </div>
             <div className="studio-keyboard" aria-hidden="true">
-              {rows.map((r,i)=><div className={'key-row row-'+i} key={i}>{r.split('').map(k=><span className={'studio-key'+(next?.toUpperCase()===k?' active':'')+(k==='F'||k==='J'?' home-key':'')} key={k}>{k}</span>)}</div>)}
-              <div className="key-row key-space"><span className="studio-key function-key">⌘</span><span className={'studio-key space-key'+(next===' '?' active':'')}>SPACE</span><span className="studio-key function-key">↵</span></div>
+              {rows.map((r,i)=><div className={'key-row row-'+i} key={i}>{r.split('').map(k=><span className={'studio-key'+(highlightedKey?.toUpperCase()===k?' active':'')+(k==='F'||k==='J'?' home-key':'')} key={k} style={pressStyle(k)}>{k}</span>)}</div>)}
+              <div className="key-row key-space"><span className={'studio-key function-key'+(isShift?' active':'')} style={pressStyle('SHIFT')}>⇧</span><span className={'studio-key space-key'+(highlightedKey===' '?' active':'')} style={pressStyle(' ')}>SPACE</span><span className="studio-key function-key">↵</span></div>
             </div>
             <div className="studio-stats"><div><small>STREAK</small><strong>{demoStreak}<span> keys</span></strong></div><div className="studio-progress"><div><small>PROGRESS</small><b>{progress}%</b></div><div className="studio-track"><i style={{width:progress+'%'}}/></div></div><button className="studio-next" onClick={onStartLesson} aria-label="Open first lesson"><ArrowUpRight size={20}/></button></div>
           </div>
