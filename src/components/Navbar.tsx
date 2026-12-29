@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { getStudentProfile } from '../utils/studentStorage';
 import { soundFx, SoundTheme } from '../utils/soundEffects';
+import { Brand } from './Brand';
 import {
   Sparkles,
   BookOpen,
@@ -61,37 +62,16 @@ export const Navbar: React.FC<NavbarProps> = ({ currentTab, onSelectTab }) => {
     { id: 'lessons' as const, label: 'Lessons', icon: BookOpen },
     { id: 'games' as const, label: 'Games', icon: Gamepad2 },
     { id: 'test' as const, label: 'Speed Test', icon: Clock },
-    { id: 'profile' as const, label: 'Trophies', icon: Trophy },
+    { id: 'profile' as const, label: 'Progress', icon: Trophy },
   ];
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
-      <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
-        {/* Brand Logo */}
-        <div
-          onClick={() => onSelectTab('home')}
-          className="flex items-center gap-2.5 cursor-pointer group select-none"
-        >
-          <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-amber-400 to-orange-400 flex items-center justify-center text-xl shadow-md group-hover:scale-105 transition-transform">
-            🌱
-          </div>
-          <div>
-            <div className="flex items-center gap-1.5">
-              <span className="font-display font-black text-xl text-slate-900 tracking-tight leading-none">
-                Typing-iFa
-              </span>
-              <span className="text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">
-                100% Free
-              </span>
-            </div>
-            <span className="text-[11px] font-semibold text-slate-400 block -mt-0.5">
-              Elementary Typing
-            </span>
-          </div>
-        </div>
+    <header className="academy-nav">
+      <div className="academy-nav-inner">
+        <button onClick={() => onSelectTab('home')} className="brand-button" aria-label="Typing-iFa home"><Brand /></button>
 
         {/* Navigation Tabs */}
-        <nav className="hidden md:flex items-center gap-1 bg-slate-100 p-1.5 rounded-2xl">
+        <nav className="desktop-nav" aria-label="Main navigation">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = currentTab === item.id;
@@ -99,13 +79,10 @@ export const Navbar: React.FC<NavbarProps> = ({ currentTab, onSelectTab }) => {
               <button
                 key={item.id}
                 onClick={() => onSelectTab(item.id)}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-bold text-xs transition-all ${
-                  isActive
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
-                }`}
+                aria-current={isActive ? 'page' : undefined}
+                className={`academy-nav-link ${isActive ? 'active' : ''}`}
               >
-                <Icon className={`w-4 h-4 ${isActive ? 'text-amber-500' : 'text-slate-400'}`} />
+                <Icon className="w-4 h-4" />
                 <span>{item.label}</span>
               </button>
             );
@@ -113,20 +90,20 @@ export const Navbar: React.FC<NavbarProps> = ({ currentTab, onSelectTab }) => {
         </nav>
 
         {/* Right Student Card, Google Sign In, & Sound Toggle */}
-        <div className="flex items-center gap-2 sm:gap-2.5 relative">
+        <div className="academy-nav-actions">
           {/* Local Save Status Badge */}
           <div
-            className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-600 text-[11px] font-semibold"
+            className="saved-badge"
             title="Your progress is saved directly in your browser's local storage"
           >
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span>Local Browser Save</span>
+            <span>Local save</span>
           </div>
 
           {/* Google Sign-in (Coming Soon) */}
           <button
             onClick={() => setShowSignInModal(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold transition-all shadow-xs"
+            className="academy-google" title="Google Sign-in is coming soon"
           >
             {/* Google G Logo SVG */}
             <svg className="w-3.5 h-3.5" viewBox="0 0 24 24">
@@ -147,8 +124,8 @@ export const Navbar: React.FC<NavbarProps> = ({ currentTab, onSelectTab }) => {
                 d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
               />
             </svg>
-            <span className="hidden sm:inline">Google Sign In</span>
-            <span className="text-[9px] uppercase px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 font-extrabold tracking-wide">
+            <span className="google-label">Google Sign In</span>
+            <span className="google-soon">
               Soon
             </span>
           </button>
@@ -157,10 +134,10 @@ export const Navbar: React.FC<NavbarProps> = ({ currentTab, onSelectTab }) => {
           <div className="relative" ref={soundMenuRef}>
             <button
               onClick={() => setShowSoundMenu(!showSoundMenu)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition-all shadow-xs ${
+              className={`academy-sound-button ${
                 showSoundMenu
-                  ? 'bg-amber-50 border-amber-300 text-amber-900 ring-2 ring-amber-200'
-                  : 'bg-white border-slate-200 hover:bg-slate-50 text-slate-700'
+                  ? 'is-open'
+                  : ''
               }`}
               title="Sound Settings"
             >
@@ -180,14 +157,14 @@ export const Navbar: React.FC<NavbarProps> = ({ currentTab, onSelectTab }) => {
               </span>
               <ChevronDown
                 className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${
-                  showSoundMenu ? 'rotate-180 text-amber-600' : ''
+                  showSoundMenu ? 'rotate-180 text-teal-600' : ''
                 }`}
               />
             </button>
 
             {/* Sound Dropdown Menu */}
             {showSoundMenu && (
-              <div className="absolute right-0 top-full mt-2 w-72 max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-2xl border border-slate-200/90 p-4 z-50 transition-all origin-top-right">
+              <div className="academy-sound-popover">
                 <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
                   <div className="flex items-center gap-1.5">
                     <span className="text-sm font-black text-slate-900 font-display">Audio Feedback</span>
@@ -222,13 +199,13 @@ export const Navbar: React.FC<NavbarProps> = ({ currentTab, onSelectTab }) => {
                       onClick={() => handleThemeChange(t.id)}
                       className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-all text-left ${
                         soundTheme === t.id
-                          ? 'bg-amber-100 text-amber-950 border border-amber-300 shadow-xs'
+                          ? 'bg-teal-100 text-teal-950 border border-teal-300 shadow-xs'
                           : 'text-slate-700 hover:bg-slate-100 border border-transparent'
                       }`}
                     >
                       <div className="flex items-center gap-2">
                         {soundTheme === t.id ? (
-                          <Check className="w-3.5 h-3.5 text-amber-700 stroke-[3]" />
+                          <Check className="w-3.5 h-3.5 text-teal-700 stroke-[3]" />
                         ) : (
                           <span className="w-3.5 h-3.5 rounded-full border border-slate-300"></span>
                         )}
@@ -269,26 +246,26 @@ export const Navbar: React.FC<NavbarProps> = ({ currentTab, onSelectTab }) => {
           </div>
 
           {/* Student Profile / Star Capsule */}
-          <div
+          <button
             onClick={() => onSelectTab('profile')}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-amber-50 border border-amber-200/80 cursor-pointer hover:bg-amber-100/70 transition-colors shadow-xs"
+            className="academy-profile" aria-label="Open your progress"
           >
             <span className="text-xl leading-none">{profile.avatar}</span>
             <div className="hidden sm:block text-left leading-none">
               <span className="text-xs font-bold text-slate-800 block">{profile.name}</span>
               <div className="flex items-center gap-1 mt-0.5">
-                <Star className="w-3 h-3 fill-amber-400 text-amber-500" />
-                <span className="text-[11px] font-black text-amber-700 font-mono">
+                <Star className="w-3 h-3 fill-teal-400 text-teal-500" />
+                <span className="text-[11px] font-black text-teal-700 font-mono">
                   {profile.totalStars}
                 </span>
               </div>
             </div>
-          </div>
+          </button>
         </div>
       </div>
 
       {/* Mobile Bottom Navigation Bar */}
-      <div className="md:hidden border-t border-slate-200 bg-white/95 px-2 py-1.5 flex justify-around items-center">
+      <div className="mobile-nav" aria-label="Mobile navigation">
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = currentTab === item.id;
@@ -296,9 +273,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentTab, onSelectTab }) => {
             <button
               key={item.id}
               onClick={() => onSelectTab(item.id)}
-              className={`flex flex-col items-center gap-0.5 p-1 text-[10px] font-bold ${
-                isActive ? 'text-amber-500' : 'text-slate-500'
-              }`}
+              aria-current={isActive ? 'page' : undefined} className={`mobile-nav-link ${isActive ? 'active' : ''}`}
             >
               <Icon className="w-4 h-4" />
               <span>{item.label}</span>
@@ -328,7 +303,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentTab, onSelectTab }) => {
               </button>
 
               {/* Google Icon Badge */}
-              <div className="w-14 h-14 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center mx-auto mb-3 text-3xl shadow-xs">
+              <div className="w-14 h-14 rounded-2xl bg-teal-50 border border-teal-200 flex items-center justify-center mx-auto mb-3 text-3xl shadow-xs">
                 <svg className="w-7 h-7" viewBox="0 0 24 24">
                   <path
                     fill="#4285F4"
@@ -349,7 +324,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentTab, onSelectTab }) => {
                 </svg>
               </div>
 
-              <div className="inline-block px-3 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-black uppercase tracking-wider mb-2">
+              <div className="inline-block px-3 py-0.5 rounded-full bg-teal-100 text-teal-800 text-xs font-black uppercase tracking-wider mb-2">
                 Coming Soon 🚀
               </div>
 
@@ -373,7 +348,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentTab, onSelectTab }) => {
 
               <button
                 onClick={() => setShowSignInModal(false)}
-                className="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-black text-sm transition-all shadow-xs"
+                className="w-full py-2.5 rounded-xl bg-teal-400 hover:bg-teal-500 text-slate-900 font-black text-sm transition-all shadow-xs"
               >
                 Got it, keep practicing! ✨
               </button>

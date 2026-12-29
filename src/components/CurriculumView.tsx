@@ -1,7 +1,7 @@
 import React from 'react';
 import { CURRICULUM_UNITS, Lesson } from '../data/lessonsData';
 import { getStudentProfile } from '../utils/studentStorage';
-import { Star, Play, CheckCircle2, Lock } from 'lucide-react';
+import { Star, Play, CheckCircle2, Keyboard } from 'lucide-react';
 
 interface CurriculumViewProps {
   onSelectLesson: (lesson: Lesson) => void;
@@ -11,24 +11,23 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({ onSelectLesson }
   const profile = getStudentProfile();
 
   return (
-    <div className="min-h-screen bg-slate-50 py-8 px-4">
+    <div className="academy-page curriculum-page">
       <div className="max-w-5xl mx-auto space-y-8">
         {/* Banner */}
-        <div className="bg-gradient-to-r from-amber-400 via-orange-400 to-rose-400 rounded-3xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden">
+        <div className="academy-banner relative overflow-hidden">
           <div className="relative z-10 max-w-xl">
             <span className="text-xs font-black uppercase tracking-wider bg-white/20 px-3 py-1 rounded-full inline-block mb-3">
-              Kindergarten to 5th Grade Curriculum
+              K–5 · Guided curriculum
             </span>
             <h1 className="text-2xl sm:text-4xl font-black leading-tight font-display">
-              Elementary Typing Adventures
+              Your learning path.
             </h1>
             <p className="text-sm sm:text-base opacity-95 mt-2 font-medium">
-              Start with the bumpy home row keys, master top and bottom reaches, and type
-              exciting space stories!
+              Progress from your first keystrokes to full sentences, one carefully structured lesson at a time.
             </p>
           </div>
-          <div className="absolute right-6 -bottom-4 text-7xl sm:text-9xl opacity-20 pointer-events-none select-none">
-            ⌨️
+          <div className="banner-decoration" aria-hidden="true">
+            <Keyboard />
           </div>
         </div>
 
@@ -37,7 +36,7 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({ onSelectLesson }
           {CURRICULUM_UNITS.map((unit, unitIdx) => (
             <div
               key={unit.id}
-              className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-md"
+              className="academy-unit p-5 sm:p-7"
             >
               {/* Unit Header */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 border-b border-slate-100">
@@ -68,10 +67,10 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({ onSelectLesson }
                     <div
                       key={lesson.id}
                       onClick={() => onSelectLesson(lesson)}
-                      className={`group relative p-5 rounded-2xl border-2 transition-all cursor-pointer flex flex-col justify-between gap-4 ${
+                      className={`lesson-tile group relative p-5 rounded-2xl border-2 transition-all cursor-pointer flex flex-col justify-between gap-4 ${
                         isCompleted
                           ? 'border-emerald-200 bg-emerald-50/20 hover:border-emerald-400 hover:shadow-md'
-                          : 'border-slate-200 bg-white hover:border-amber-400 hover:shadow-md'
+                          : 'border-slate-200 bg-white hover:border-teal-400 hover:shadow-md'
                       }`}
                     >
                       <div>
@@ -95,7 +94,7 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({ onSelectLesson }
                         </div>
 
                         {/* Title */}
-                        <h3 className="font-bold text-slate-900 text-base group-hover:text-amber-600 transition-colors">
+                        <h3 className="font-bold text-slate-900 text-base group-hover:text-teal-700 transition-colors">
                           {lesson.title}
                         </h3>
                         <p className="text-xs text-slate-500 mt-1 line-clamp-2">
@@ -114,7 +113,7 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({ onSelectLesson }
                           <span className="text-slate-400 font-medium">Not started</span>
                         )}
 
-                        <button className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-400 group-hover:bg-amber-500 text-slate-900 font-bold transition-all shadow-xs group-hover:scale-105">
+                        <button className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-teal-700 group-hover:bg-teal-800 text-white font-bold transition-all shadow-xs group-hover:scale-105">
                           <Play className="w-3.5 h-3.5 fill-current" />
                           <span>{isCompleted ? 'Retry' : 'Start'}</span>
                         </button>

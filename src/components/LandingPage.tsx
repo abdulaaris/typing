@@ -1,21 +1,9 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
 import { soundFx } from '../utils/soundEffects';
-import { getStudentProfile } from '../utils/studentStorage';
-import {
-  Sparkles,
-  ArrowRight,
-  ShieldCheck,
-  Gamepad2,
-  Trophy,
-  Volume2,
-  VolumeX,
-  Star,
-  CheckCircle,
-  Laptop,
-  Heart,
-  Smile,
-} from 'lucide-react';
+import { CURRICULUM_UNITS } from '../data/lessonsData';
+import { Brand } from './Brand';
+import { ArrowRight, ArrowUpRight, BookOpen, CircleCheck, Clock3, Gamepad2, GraduationCap, Keyboard, LockKeyhole, Medal, Play, ShieldCheck, Volume2, VolumeX } from 'lucide-react';
 
 interface LandingPageProps {
   onStartLesson: () => void;
@@ -24,51 +12,44 @@ interface LandingPageProps {
   onViewCurriculum: () => void;
 }
 
+const DEMO_SENTENCE = 'f j f j happy kid';
+const rows = ['QWERTYUIOP','ASDFGHJKL','ZXCVBNM'];
+
 export const LandingPage: React.FC<LandingPageProps> = ({
-  onStartLesson,
-  onExploreGames,
-  onTakeSpeedTest,
-  onViewCurriculum,
+  onStartLesson, onExploreGames, onTakeSpeedTest, onViewCurriculum,
 }) => {
-  // Live Mini Hero Typing Sandbox
-  const DEMO_SENTENCE = 'f j f j happy kid';
   const [demoTyped, setDemoTyped] = useState('');
   const [demoStreak, setDemoStreak] = useState(0);
   const [isDemoMistake, setIsDemoMistake] = useState(false);
   const [isMuted, setIsMuted] = useState(soundFx.getIsMuted());
+  const [focused,setFocused] = useState(false);
   const demoInputRef = useRef<HTMLInputElement>(null);
+  const totalLessons = CURRICULUM_UNITS.reduce((sum, unit) => sum + unit.lessons.length, 0);
+  const next = DEMO_SENTENCE[demoTyped.length];
+  const progress = Math.round(demoTyped.length / DEMO_SENTENCE.length * 100);
 
-  const profile = getStudentProfile();
-
-  const handleDemoKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Backspace') {
+  const applyDemoKey = (key: string, code?: string) => {
+    if (key === 'Backspace') {
       soundFx.playCorrectKey(0, false, 'Backspace');
       setIsDemoMistake(false);
-      setDemoTyped((prev) => prev.slice(0, -1));
+      setDemoTyped(prev => prev.slice(0, -1));
       return;
     }
-    if (e.key.length !== 1) return;
-
-    const nextIndex = demoTyped.length;
-    if (nextIndex >= DEMO_SENTENCE.length) {
-      // Loop or celebrate
-      soundFx.playVictoryFanfare();
-      confetti({ particleCount: 70, spread: 60 });
+    if (key.length !== 1) return;
+    const index = demoTyped.length;
+    if (index >= DEMO_SENTENCE.length) {
       setDemoTyped('');
       setDemoStreak(0);
       return;
     }
-
-    const expected = DEMO_SENTENCE[nextIndex];
-    if (e.key === expected) {
-      soundFx.playCorrectKey(demoStreak + 1, e.key === ' ', e.code);
-      setDemoStreak((s) => s + 1);
+    if (key === DEMO_SENTENCE[index]) {
+      soundFx.playCorrectKey(demoStreak + 1, key === ' ', code);
+      setDemoStreak(s => s + 1);
       setIsDemoMistake(false);
-      setDemoTyped((prev) => prev + e.key);
-
-      if (nextIndex + 1 === DEMO_SENTENCE.length) {
+      setDemoTyped(prev => prev + key);
+      if (index + 1 === DEMO_SENTENCE.length) {
         soundFx.playVictoryFanfare();
-        confetti({ particleCount: 80, spread: 70 });
+        confetti({ particleCount: 55, spread: 65, colors: ['#b9f377','#1c8b70','#ffffff'] });
       }
     } else {
       soundFx.playErrorKey();
@@ -78,430 +59,84 @@ export const LandingPage: React.FC<LandingPageProps> = ({
     }
   };
 
-  const toggleSound = () => {
-    setIsMuted(soundFx.toggleMute());
+  const handleDemoKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.ctrlKey || e.altKey || e.metaKey) return;
+    if (e.key !== 'Backspace' && e.key.length !== 1) return;
+    e.preventDefault();
+    applyDemoKey(e.key,e.code);
   };
+  const toggleSound = () => setIsMuted(soundFx.toggleMute());
 
+  const pathways = [
+    { id: '01', title: 'Guided lessons', desc: 'Build muscle memory one key at a time, with interactive hand placement and a structured curriculum.', meta: totalLessons + ' progressive lessons', icon: BookOpen, action: onViewCurriculum, color: 'sage' },
+    { id: '02', title: 'Speed test', desc: 'Measure your typing speed and accuracy using timed passages. Print your results when you finish.', meta: '1 or 2 minute tests', icon: Clock3, action: onTakeSpeedTest, color: 'sky' },
+    { id: '03', title: 'Typing games', desc: 'Turn practice into play with Balloon Pop and Space Word Defender. Improve your reaction time as you go.', meta: '2 interactive games', icon: Gamepad2, action: onExploreGames, color: 'lilac' },
+  ];
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-800 flex flex-col">
-      {/* Hero Section */}
-      <section className="relative overflow-hidden pt-10 pb-16 sm:pt-14 sm:pb-20 bg-gradient-to-b from-sky-100 via-amber-50/50 to-slate-50 border-b border-slate-200/60">
-        {/* Playful background decorative bubbles */}
-        <div className="absolute top-12 left-10 text-4xl opacity-30 select-none animate-cute-bounce pointer-events-none">
-          ⭐
-        </div>
-        <div className="absolute top-20 right-12 text-5xl opacity-30 select-none animate-cute-bounce pointer-events-none">
-          🎈
-        </div>
-        <div className="absolute bottom-6 left-1/4 text-4xl opacity-25 select-none pointer-events-none">
-          🚀
-        </div>
-
-        <div className="max-w-6xl mx-auto px-4">
-          <div className="flex flex-col lg:flex-row items-center justify-between gap-10">
-            {/* Left Hero Pitch */}
-            <div className="max-w-xl text-center lg:text-left space-y-5">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-xs sm:text-sm font-bold shadow-xs">
-                <Sparkles className="w-4 h-4 text-amber-500 fill-amber-400" />
-                <span>100% Free · No Ads · All Premium Features Unlocked</span>
-              </div>
-
-              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-slate-900 leading-tight tracking-tight font-display">
-                Typing is Fun with{' '}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500">
-                  Typing-iFa!
-                </span>
-              </h1>
-
-              <p className="text-base sm:text-lg text-slate-600 font-medium leading-relaxed">
-                The gamified typing playground designed specifically for elementary students.
-                Master the bumpy home row keys, learn with real-time sound effects, and unlock
-                space games and printable diplomas!
-              </p>
-
-              {/* Action Buttons */}
-              <div className="flex flex-col sm:flex-row items-center gap-3 pt-2 justify-center lg:justify-start">
-                <button
-                  onClick={onStartLesson}
-                  className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-black text-base shadow-lg shadow-amber-300/50 flex items-center justify-center gap-2 transition-all transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
-                >
-                  <span>Start Typing Adventure</span>
-                  <ArrowRight className="w-5 h-5" />
-                </button>
-                <button
-                  onClick={onExploreGames}
-                  className="w-full sm:w-auto px-6 py-4 rounded-2xl bg-white hover:bg-slate-100 text-slate-800 font-bold text-base border-2 border-slate-200/80 shadow-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
-                >
-                  <Gamepad2 className="w-5 h-5 text-sky-500" />
-                  <span>Arcade Games</span>
-                </button>
-              </div>
-
-              {/* Trust Indicators */}
-              <div className="flex items-center justify-center lg:justify-start gap-4 pt-4 text-xs font-semibold text-slate-500">
-                <span className="flex items-center gap-1">
-                  <ShieldCheck className="w-4 h-4 text-emerald-500" /> No Registration Needed
-                </span>
-                <span className="text-slate-300">·</span>
-                <span className="flex items-center gap-1">
-                  <Heart className="w-4 h-4 text-rose-500" /> Kid-Safe Privacy
-                </span>
-              </div>
+    <div className="academy-home">
+      <section className="home-hero">
+        <div className="home-grid">
+          <div className="hero-intro">
+            <span className="home-kicker"><span className="live-dot" /> THE FREE TYPING ACADEMY</span>
+            <h1>Type better.<br/>Go <span>further.</span></h1>
+            <p className="hero-lead">A better way to learn typing. Build confidence with guided practice, real keyboard sounds, engaging games and speed tests for every elementary grade.</p>
+            <div className="hero-buttons">
+              <button onClick={onStartLesson} className="primary-action">Start learning <ArrowRight size={20} /></button>
+              <button onClick={onTakeSpeedTest} className="secondary-action"><Clock3 size={18} /> Speed test</button>
             </div>
-
-            {/* Right: Live Interactive Mini-Typing Simulator */}
-            <div className="w-full max-w-md bg-white rounded-3xl p-6 sm:p-7 border-4 border-amber-300 shadow-2xl relative">
-              {/* Mascot Floating Tag */}
-              <div className="absolute -top-6 right-6 bg-slate-900 text-white px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 shadow-md animate-bounce">
-                <span>{profile.avatar}</span>
-                <span>Try Typing Right Here!</span>
-              </div>
-
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
-                <span className="text-xs font-extrabold text-amber-600 uppercase tracking-wider">
-                  Live Sound & Error Demo
-                </span>
-                <button
-                  onClick={toggleSound}
-                  className="flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-800"
-                >
-                  {isMuted ? (
-                    <>
-                      <VolumeX className="w-4 h-4 text-rose-500" />
-                      <span>Sound Off</span>
-                    </>
-                  ) : (
-                    <>
-                      <Volume2 className="w-4 h-4 text-emerald-500" />
-                      <span>Sound On</span>
-                    </>
-                  )}
-                </button>
-              </div>
-
-              {/* Target Text Box */}
-              <div
-                onClick={() => demoInputRef.current?.focus()}
-                className={`p-4 rounded-2xl border-2 transition-all cursor-text mb-4 text-center ${
-                  isDemoMistake
-                    ? 'border-red-400 bg-red-50 ring-2 ring-red-200'
-                    : 'border-slate-200 bg-slate-50 hover:border-amber-400'
-                }`}
-              >
-                {/* Active red warning on mistake */}
-                {isDemoMistake && (
-                  <div className="text-xs font-black text-red-600 mb-2 animate-wiggle">
-                    ⚠️ Mistake! Press the highlighted key instead!
-                  </div>
-                )}
-
-                <div className="text-2xl sm:text-3xl font-mono font-bold tracking-widest text-slate-800 flex flex-wrap items-center justify-center gap-1">
-                  {DEMO_SENTENCE.split('').map((ch, idx) => {
-                    const isTyped = idx < demoTyped.length;
-                    const isCurrent = idx === demoTyped.length;
-
-                    let charFill = 'text-slate-400 bg-slate-100/70 border-b-2 border-slate-200';
-                    if (isTyped) {
-                      charFill = 'text-emerald-950 bg-emerald-100 border-b-2 border-emerald-500 font-bold';
-                    } else if (isCurrent) {
-                      charFill = isDemoMistake
-                        ? 'bg-red-500 text-white font-black ring-4 ring-red-300 border-b-2 border-red-700 animate-wiggle scale-105'
-                        : 'bg-amber-300 text-slate-900 border-b-2 border-amber-500 animate-pulse ring-2 ring-amber-200';
-                    }
-
-                    return (
-                      <span
-                        key={idx}
-                        className={`inline-flex items-center justify-center min-w-[20px] h-8 sm:h-10 px-1 rounded-sm transition-all duration-75 ${charFill}`}
-                      >
-                        {ch === ' ' ? (isCurrent ? '␣' : '\u00A0') : ch}
-                      </span>
-                    );
-                  })}
-                </div>
-                <p className="text-xs text-slate-400 mt-2">
-                  Click and press each key on your keyboard to hear the real mechanical click!
-                </p>
-              </div>
-
-              {/* Hidden real input for keyboard focus */}
-              <input
-                ref={demoInputRef}
-                type="text"
-                onKeyDown={handleDemoKey}
-                className="opacity-0 absolute w-0 h-0"
-                aria-label="Interactive demo typing input"
-              />
-
-              {/* Keycaps row visual */}
-              <div className="grid grid-cols-4 gap-2 text-center text-xs font-bold">
-                <div className="bg-sky-100 border border-sky-300 text-sky-800 p-2 rounded-xl">
-                  F (Index)
-                </div>
-                <div className="bg-sky-100 border border-sky-300 text-sky-800 p-2 rounded-xl">
-                  J (Index)
-                </div>
-                <div className="bg-purple-100 border border-purple-300 text-purple-800 p-2 rounded-xl">
-                  Space
-                </div>
-                <div className="bg-amber-100 border border-amber-300 text-amber-800 p-2 rounded-xl">
-                  Streak: {demoStreak} 🔥
-                </div>
-              </div>
-
-              <div className="mt-4 pt-3 border-t border-slate-100 text-center">
-                <button
-                  onClick={onStartLesson}
-                  className="text-xs font-bold text-sky-600 hover:text-sky-700 flex items-center justify-center gap-1 mx-auto"
-                >
-                  <span>Ready for the real lessons? Jump into Unit 1</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
+            <div className="hero-trust">
+              <span><CircleCheck size={17} /> Completely free</span>
+              <span><ShieldCheck size={17} /> No account needed</span>
+              <span><LockKeyhole size={16} /> Progress saved locally</span>
             </div>
           </div>
+
+          <div className={'practice-studio' + (focused ? ' is-focused' : '')} aria-label="Live typing practice">
+            <div className="studio-header">
+              <div className="studio-label"><span className="studio-icon"><Keyboard size={21}/></span><span><b>Practice studio</b><small>LIVE INTERACTIVE DEMO</small></span></div>
+              <button className="studio-sound" onClick={toggleSound} aria-pressed={!isMuted}>{isMuted ? <VolumeX size={15}/> : <Volume2 size={15}/>} {isMuted ? 'Sound off' : 'Sound on'}</button>
+            </div>
+            <div className="studio-display" onClick={() => demoInputRef.current?.focus()} role="group" aria-label="Click to type the practice sentence">
+              <div className="studio-display-top"><span><span className="live-dot"/> {demoTyped.length === DEMO_SENTENCE.length ? 'COMPLETED' : 'HOME ROW • WARM UP'}</span><span>{demoTyped.length}/{DEMO_SENTENCE.length}</span></div>
+              <div className="studio-phrase" aria-hidden="true">
+                {DEMO_SENTENCE.split('').map((ch, i) => (
+                  <span key={i} className={'studio-char' + (i < demoTyped.length ? ' typed' : i === demoTyped.length ? (isDemoMistake ? ' current wrong' : ' current') : '')}>{ch === ' ' ? (i === demoTyped.length ? '␣' : '\u00A0') : ch}</span>
+                ))}
+              </div>
+              <div className={'studio-hint' + (isDemoMistake ? ' wrong' : '')}>{demoTyped.length === DEMO_SENTENCE.length ? 'Great work! Press any key to try again.' : isDemoMistake ? 'Try the highlighted key again.' : focused ? 'Keep going. Follow the highlighted key.' : 'Click here and start typing.'}</div>
+              <input ref={demoInputRef} type="text" value="" onChange={e=>{const key=e.target.value.slice(-1); if(key) applyDemoKey(key);}} onKeyDown={handleDemoKey} onFocus={()=>setFocused(true)} onBlur={()=>setFocused(false)} className="studio-input" aria-label="Interactive demo typing input" autoComplete="off" autoCapitalize="off" spellCheck={false}/>
+            </div>
+            <div className="studio-keyboard" aria-hidden="true">
+              {rows.map((r,i)=><div className={'key-row row-'+i} key={i}>{r.split('').map(k=><span className={'studio-key'+(next?.toUpperCase()===k?' active':'')+(k==='F'||k==='J'?' home-key':'')} key={k}>{k}</span>)}</div>)}
+              <div className="key-row key-space"><span className="studio-key function-key">⌘</span><span className={'studio-key space-key'+(next===' '?' active':'')}>SPACE</span><span className="studio-key function-key">↵</span></div>
+            </div>
+            <div className="studio-stats"><div><small>STREAK</small><strong>{demoStreak}<span> keys</span></strong></div><div className="studio-progress"><div><small>PROGRESS</small><b>{progress}%</b></div><div className="studio-track"><i style={{width:progress+'%'}}/></div></div><button className="studio-next" onClick={onStartLesson} aria-label="Open first lesson"><ArrowUpRight size={20}/></button></div>
+          </div>
+        </div>
+        <div className="hero-bottom"><span>LEARN AT YOUR OWN PACE</span><span className="hero-rule"/><span>01 / START HERE</span></div>
+      </section>
+
+      <section className="home-section learn-section">
+        <div className="section-title"><div><div className="home-kicker"><span className="section-index">01</span> YOUR LEARNING PATH</div><h2>Choose how you practice.</h2></div><p>From your first key press to your fastest paragraph, a tool for every step.</p></div>
+        <div className="path-grid">
+          {pathways.map(({id,title,desc,meta,icon:Icon,action,color})=><button className={'path-card '+color} key={id} onClick={action}><div className="path-card-top"><span className="path-icon"><Icon size={27}/></span><span className="path-number">{id} / 03</span></div><h3>{title}</h3><p>{desc}</p><div className="path-bottom"><span>{meta}</span><span className="path-arrow"><ArrowUpRight size={19}/></span></div></button>)}
         </div>
       </section>
 
-      {/* Premium Features 100% Free Comparison Grid */}
-      <section className="py-16 bg-white border-b border-slate-200">
-        <div className="max-w-6xl mx-auto px-4">
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <span className="text-xs font-bold uppercase tracking-wider text-amber-600 bg-amber-50 px-3 py-1 rounded-full">
-              Everything Unlocked
-            </span>
-            <h2 className="text-2xl sm:text-4xl font-black text-slate-900 mt-2 font-display">
-              All Premium Features Included For Free
-            </h2>
-            <p className="text-sm sm:text-base text-slate-500 mt-2">
-              Unlike other platforms that charge monthly subscriptions or bombard children with
-              distracting ads, Typing-iFa gives you every pro feature with zero paywalls.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {/* Feature 1 */}
-            <div className="p-6 rounded-3xl bg-slate-50 border border-slate-200 hover:border-amber-300 transition-all flex flex-col justify-between">
-              <div>
-                <div className="w-12 h-12 rounded-2xl bg-amber-100 text-2xl flex items-center justify-center mb-4">
-                  🔊
-                </div>
-                <h3 className="text-lg font-bold text-slate-900 mb-1">
-                  Joyful Sound Effects Engine
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  Crisp wooden key clicks on correct strikes, a gentle cartoon boop on mistakes,
-                  laser zaps, and celebratory trumpet fanfares when finishing lessons!
-                </p>
-              </div>
-              <div className="mt-4 pt-3 border-t border-slate-200/60 flex items-center gap-1.5 text-xs font-bold text-emerald-600">
-                <CheckCircle className="w-4 h-4" />
-                <span>Web Audio Zero Latency</span>
-              </div>
-            </div>
-
-            {/* Feature 2 */}
-            <div className="p-6 rounded-3xl bg-slate-50 border border-slate-200 hover:border-sky-300 transition-all flex flex-col justify-between">
-              <div>
-                <div className="w-12 h-12 rounded-2xl bg-sky-100 text-2xl flex items-center justify-center mb-4">
-                  🖐️
-                </div>
-                <h3 className="text-lg font-bold text-slate-900 mb-1">
-                  Interactive Hands & Finger Guide
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  Color-coded keyboard zones with live animated hands showing kids exactly which
-                  finger to use, plus visual tactile bumps on the F and J anchor keys.
-                </p>
-              </div>
-              <div className="mt-4 pt-3 border-t border-slate-200/60 flex items-center gap-1.5 text-xs font-bold text-emerald-600">
-                <CheckCircle className="w-4 h-4" />
-                <span>Child-Friendly Hand Models</span>
-              </div>
-            </div>
-
-            {/* Feature 3 */}
-            <div className="p-6 rounded-3xl bg-slate-50 border border-slate-200 hover:border-emerald-300 transition-all flex flex-col justify-between">
-              <div>
-                <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-2xl flex items-center justify-center mb-4">
-                  🎮
-                </div>
-                <h3 className="text-lg font-bold text-slate-900 mb-1">
-                  Full Arcade Typing Games
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  Pop floating letter balloons in Balloon Pop Adventure and defend the galaxy
-                  with laser typing in Space Word Defender. Motivation through play!
-                </p>
-              </div>
-              <div className="mt-4 pt-3 border-t border-slate-200/60 flex items-center gap-1.5 text-xs font-bold text-emerald-600">
-                <CheckCircle className="w-4 h-4" />
-                <span>Unlimited Free Play</span>
-              </div>
-            </div>
-
-            {/* Feature 4 */}
-            <div className="p-6 rounded-3xl bg-slate-50 border border-slate-200 hover:border-purple-300 transition-all flex flex-col justify-between">
-              <div>
-                <div className="w-12 h-12 rounded-2xl bg-purple-100 text-2xl flex items-center justify-center mb-4">
-                  📜
-                </div>
-                <h3 className="text-lg font-bold text-slate-900 mb-1">
-                  Printable Official Certificates
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  Students earn beautiful full-color typing certificates with their name, WPM, and
-                  accuracy percentage, ready to print for the refrigerator or classroom board.
-                </p>
-              </div>
-              <div className="mt-4 pt-3 border-t border-slate-200/60 flex items-center gap-1.5 text-xs font-bold text-emerald-600">
-                <CheckCircle className="w-4 h-4" />
-                <span>One-Click Print Diplomas</span>
-              </div>
-            </div>
-
-            {/* Feature 5 */}
-            <div className="p-6 rounded-3xl bg-slate-50 border border-slate-200 hover:border-rose-300 transition-all flex flex-col justify-between">
-              <div>
-                <div className="w-12 h-12 rounded-2xl bg-rose-100 text-2xl flex items-center justify-center mb-4">
-                  🦖
-                </div>
-                <h3 className="text-lg font-bold text-slate-900 mb-1">
-                  Badges & Avatar Mascots
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  Pick your favorite buddy from Dino Typer to Astro Cat, collect shiny stars, and
-                  unlock medals like "100% Accuracy Ace" and "Home Row Hero".
-                </p>
-              </div>
-              <div className="mt-4 pt-3 border-t border-slate-200/60 flex items-center gap-1.5 text-xs font-bold text-emerald-600">
-                <CheckCircle className="w-4 h-4" />
-                <span>Instant Local Save</span>
-              </div>
-            </div>
-
-            {/* Feature 6 */}
-            <div className="p-6 rounded-3xl bg-slate-50 border border-slate-200 hover:border-cyan-300 transition-all flex flex-col justify-between">
-              <div>
-                <div className="w-12 h-12 rounded-2xl bg-cyan-100 text-2xl flex items-center justify-center mb-4">
-                  🛡️
-                </div>
-                <h3 className="text-lg font-bold text-slate-900 mb-1">
-                  100% Kid Safe & Ad-Free
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  No popup banners, no video interruptions, no personal email harvesting, and no
-                  cookies tracking your children. Safe for school Chromebooks and home tablets.
-                </p>
-              </div>
-              <div className="mt-4 pt-3 border-t border-slate-200/60 flex items-center gap-1.5 text-xs font-bold text-emerald-600">
-                <CheckCircle className="w-4 h-4" />
-                <span>COPPA & School Compliant</span>
-              </div>
-            </div>
-          </div>
+      <section className="home-section learning-levels">
+        <div className="level-intro"><div className="home-kicker"><span className="section-index">02</span> GROW WITH CONFIDENCE</div><h2>Small steps.<br/>Real progress.</h2><p>Follow a grade-based curriculum, earn achievement badges, and celebrate your progress with printable certificates.</p><button onClick={onViewCurriculum} className="secondary-action">Explore curriculum <ArrowRight size={17}/></button></div>
+        <div className="level-list">
+          {[{n:'01',title:'Foundations',grade:'Kindergarten – Grade 1',desc:'Home-row keys, finger placement and simple letter combinations.'},{n:'02',title:'Build fluency',grade:'Grades 2–3',desc:'Top and bottom rows, words, rhythm and accuracy.'},{n:'03',title:'Find your flow',grade:'Grades 4–5',desc:'Punctuation, paragraphs, speed and full typing assessments.'}].map(row=><div className="level-row" key={row.n}><span>{row.n}</span><div><small>{row.grade}</small><h3>{row.title}</h3><p>{row.desc}</p></div><GraduationCap size={22}/></div>)}
         </div>
       </section>
 
-      {/* Elementary Grade Paths */}
-      <section className="py-16 bg-slate-50">
-        <div className="max-w-6xl mx-auto px-4">
-          <div className="text-center max-w-xl mx-auto mb-10">
-            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 font-display">
-              Designed For Every Elementary Grade
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1">
-              Curriculum scaffolded from fundamental finger rests to creative story typing.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs text-center space-y-3">
-              <span className="text-4xl">🌱</span>
-              <h3 className="text-lg font-black text-slate-900">Kindergarten & 1st Grade</h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Focus on finger independence, finding F & J bumps, the thumb spacebar bounce,
-                and gentle 2-letter combos.
-              </p>
-              <div className="text-xs font-bold text-amber-600 bg-amber-50 py-1 px-3 rounded-full inline-block">
-                Home Row & Single Letters
-              </div>
-            </div>
-
-            <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs text-center space-y-3">
-              <span className="text-4xl">🚀</span>
-              <h3 className="text-lg font-black text-slate-900">2nd & 3rd Grade</h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Stretching to the top and bottom rows, simple sight words, rhyming pairs, and
-                speed sprint challenges up to 20 WPM.
-              </p>
-              <div className="text-xs font-bold text-sky-600 bg-sky-50 py-1 px-3 rounded-full inline-block">
-                Top & Bottom Reaches + Sight Words
-              </div>
-            </div>
-
-            <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs text-center space-y-3">
-              <span className="text-4xl">🏆</span>
-              <h3 className="text-lg font-black text-slate-900">4th & 5th Grade</h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Capital letters with Shift, punctuation marks, silly science fiction stories, and
-                timed official speed assessments.
-              </p>
-              <div className="text-xs font-bold text-purple-600 bg-purple-50 py-1 px-3 rounded-full inline-block">
-                Full Paragraphs & Timed Tests
-              </div>
-            </div>
-          </div>
-        </div>
+      <section className="home-section benefits-row">
+        <div><Keyboard size={22}/><span><b>Real keyboard audio</b><small>Authentic recordings and optional quiet mode.</small></span></div>
+        <div><Medal size={22}/><span><b>Meaningful milestones</b><small>Track accuracy, speed, stars and achievements.</small></span></div>
+        <div><ShieldCheck size={22}/><span><b>Made for learning</b><small>Free practice with locally saved progress.</small></span></div>
       </section>
-
-      {/* Big Action Banner */}
-      <section className="py-14 bg-gradient-to-r from-amber-400 via-orange-400 to-rose-400 text-slate-900 text-center">
-        <div className="max-w-3xl mx-auto px-4 space-y-4">
-          <h2 className="text-3xl sm:text-4xl font-black text-white font-display">
-            Ready to become a typing superstar?
-          </h2>
-          <p className="text-white/95 text-sm sm:text-base font-medium max-w-xl mx-auto">
-            No downloads or registration required. Click start and begin typing in seconds!
-          </p>
-          <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
-            <button
-              onClick={onStartLesson}
-              className="px-8 py-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-black text-base shadow-xl transition-all transform hover:-translate-y-0.5"
-            >
-              Start Free Lesson 1 🚀
-            </button>
-            <button
-              onClick={onTakeSpeedTest}
-              className="px-6 py-4 rounded-2xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-base shadow-md transition-all"
-            >
-              Take 1-Min Speed Test ⏱️
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500">
-        <div className="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div className="flex items-center gap-2 font-bold text-slate-700">
-            <span>🌱 Typing-iFa Elementary Typing Academy</span>
-            <span className="text-slate-300">·</span>
-            <span className="text-emerald-600">100% Free Forever</span>
-          </div>
-          <div className="flex items-center gap-4">
-            <button onClick={onViewCurriculum} className="hover:text-slate-900">
-              Curriculum
-            </button>
-            <button onClick={onExploreGames} className="hover:text-slate-900">
-              Games
-            </button>
-            <button onClick={onTakeSpeedTest} className="hover:text-slate-900">
-              Speed Test
-            </button>
-          </div>
-        </div>
-      </footer>
+      <section className="home-final"><div><span className="home-kicker">YOUR NEXT KEY IS HERE</span><h2>Ready when you are.</h2><p>Take the first step towards confident typing.</p></div><button onClick={onStartLesson} className="primary-action">Start learning <Play fill="currentColor" size={17}/></button></section>
+      <footer className="home-footer"><Brand/><span>© {new Date().getFullYear()} Typing-iFa · Made by i-Fa Design</span><div><button onClick={onViewCurriculum}>Lessons</button><button onClick={onExploreGames}>Games</button><button onClick={onTakeSpeedTest}>Speed test</button></div></footer>
     </div>
   );
 };

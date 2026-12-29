@@ -130,10 +130,10 @@ export const SpeedTest: React.FC<{ onBack: () => void }> = ({ onBack }) => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 py-6 px-4">
+    <div className="academy-page speed-page">
       <div className="max-w-4xl mx-auto">
         {/* Navigation & Controls */}
-        <div className="flex items-center justify-between mb-6 print:hidden">
+        <div className="academy-page-top print:hidden">
           <button
             onClick={onBack}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-semibold text-xs hover:bg-slate-100 transition-colors shadow-xs"
@@ -142,9 +142,9 @@ export const SpeedTest: React.FC<{ onBack: () => void }> = ({ onBack }) => {
             <span>Back</span>
           </button>
           <div className="flex items-center gap-2">
-            <Clock className="w-5 h-5 text-amber-500" />
+            <Clock className="w-5 h-5 text-teal-500" />
             <h1 className="text-xl font-black text-slate-900">
-              Elementary Typing Speed Test
+              Typing speed test
             </h1>
           </div>
           <button
@@ -161,7 +161,7 @@ export const SpeedTest: React.FC<{ onBack: () => void }> = ({ onBack }) => {
 
         {/* Test Setup Card (hidden when test is finished) */}
         {!isFinished && (
-          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-md mb-6 print:hidden">
+          <div className="speed-panel bg-white p-5 sm:p-8 mb-6 print:hidden">
             {/* Options Row */}
             <div className="flex flex-wrap items-center justify-between gap-4 mb-6 pb-6 border-b border-slate-100">
               {/* Duration selector */}
@@ -180,7 +180,7 @@ export const SpeedTest: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                       }}
                       className={`px-3 py-1 text-xs font-bold rounded-lg transition-all ${
                         duration === sec
-                          ? 'bg-amber-400 text-slate-900 shadow-xs'
+                          ? 'bg-teal-400 text-slate-900 shadow-xs'
                           : 'text-slate-600 hover:text-slate-900'
                       }`}
                     >
@@ -202,7 +202,7 @@ export const SpeedTest: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                     setPassageIndex(Number(e.target.value));
                     handleReset();
                   }}
-                  className="px-3 py-1.5 text-xs font-bold rounded-xl border border-slate-300 bg-white text-slate-700 outline-none focus:ring-2 focus:ring-amber-400"
+                  className="px-3 py-1.5 text-xs font-bold rounded-xl border border-slate-300 bg-white text-slate-700 outline-none focus:ring-2 focus:ring-teal-400"
                 >
                   {TEST_PASSAGES.map((p, idx) => (
                     <option key={p.id} value={idx}>
@@ -213,9 +213,9 @@ export const SpeedTest: React.FC<{ onBack: () => void }> = ({ onBack }) => {
               </div>
 
               {/* Live Timer Clock */}
-              <div className="flex items-center gap-2 bg-amber-50 border border-amber-200 px-4 py-1.5 rounded-2xl">
-                <Clock className="w-5 h-5 text-amber-500 animate-spin" />
-                <span className="font-mono text-xl font-black text-amber-900">
+              <div className="flex items-center gap-2 bg-teal-50 border border-teal-200 px-4 py-1.5 rounded-2xl">
+                <Clock className="w-5 h-5 text-teal-500 animate-spin" />
+                <span className="font-mono text-xl font-black text-teal-900">
                   {Math.floor(timeLeft / 60)}:
                   {(timeLeft % 60).toString().padStart(2, '0')}
                 </span>
@@ -223,7 +223,7 @@ export const SpeedTest: React.FC<{ onBack: () => void }> = ({ onBack }) => {
             </div>
 
             {/* Target Passage Display */}
-            <div className="p-4 sm:p-6 bg-slate-50 rounded-2xl border border-slate-200 font-mono text-base sm:text-lg leading-relaxed select-none mb-6">
+            <div className="speed-passage p-4 sm:p-6 font-mono text-base sm:text-lg leading-relaxed select-none mb-6">
               {passage.split('').map((char, index) => {
                 const typedChar = typedText[index];
                 let color = 'text-slate-400';
@@ -239,7 +239,7 @@ export const SpeedTest: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                   <span
                     key={index}
                     className={`${color} ${
-                      isCurrent ? 'bg-amber-300 text-slate-900 px-0.5 rounded animate-pulse' : ''
+                      isCurrent ? 'bg-teal-300 text-slate-900 px-0.5 rounded animate-pulse' : ''
                     }`}
                   >
                     {char}
@@ -256,7 +256,7 @@ export const SpeedTest: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                 onChange={handleTextChange}
                 placeholder="Click here and start typing to begin the speed test..."
                 rows={4}
-                className="w-full p-4 rounded-2xl border-2 border-slate-300 font-mono text-base sm:text-lg focus:border-amber-400 focus:ring-4 focus:ring-amber-100 outline-none transition-all resize-none text-slate-800"
+                className="w-full p-4 rounded-2xl border-2 border-slate-300 font-mono text-base sm:text-lg focus:border-teal-400 focus:ring-4 focus:ring-teal-100 outline-none transition-all resize-none text-slate-800"
               />
             </div>
 
@@ -279,20 +279,20 @@ export const SpeedTest: React.FC<{ onBack: () => void }> = ({ onBack }) => {
         {/* Printable Elementary Certificate Card */}
         {isFinished && (
           <div className="space-y-6">
-            <div className="bg-white rounded-3xl p-6 sm:p-10 border-8 border-amber-300 shadow-2xl relative overflow-hidden text-center">
+            <div className="bg-white rounded-3xl p-6 sm:p-10 border-8 border-teal-300 shadow-2xl relative overflow-hidden text-center">
               {/* Certificate Inner Border */}
-              <div className="border-2 border-dashed border-amber-400 p-6 sm:p-8 rounded-2xl relative">
+              <div className="border-2 border-dashed border-teal-400 p-6 sm:p-8 rounded-2xl relative">
                 {/* Decorative corner stars */}
                 <div className="absolute top-2 left-2 text-2xl">⭐</div>
                 <div className="absolute top-2 right-2 text-2xl">⭐</div>
                 <div className="absolute bottom-2 left-2 text-2xl">⭐</div>
                 <div className="absolute bottom-2 right-2 text-2xl">⭐</div>
 
-                <div className="inline-flex p-3 rounded-full bg-amber-100 text-amber-600 mb-3">
+                <div className="inline-flex p-3 rounded-full bg-teal-100 text-teal-600 mb-3">
                   <Award className="w-12 h-12" />
                 </div>
 
-                <h2 className="text-xs uppercase tracking-widest font-extrabold text-amber-600">
+                <h2 className="text-xs uppercase tracking-widest font-extrabold text-teal-600">
                   Typing-iFa Elementary Typing Academy
                 </h2>
                 <h1 className="text-2xl sm:text-4xl font-black text-slate-900 mt-1 mb-2 font-display">
@@ -308,7 +308,7 @@ export const SpeedTest: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                     type="text"
                     value={studentName}
                     onChange={(e) => setStudentName(e.target.value)}
-                    className="text-2xl sm:text-3xl font-black text-center text-sky-600 border-b-2 border-sky-300 focus:outline-none focus:border-amber-400 max-w-xs uppercase bg-transparent"
+                    className="text-2xl sm:text-3xl font-black text-center text-sky-600 border-b-2 border-sky-300 focus:outline-none focus:border-teal-400 max-w-xs uppercase bg-transparent"
                     placeholder="Enter Student Name"
                   />
                 </div>
@@ -351,7 +351,7 @@ export const SpeedTest: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                     <span className="text-[10px]">Date Awarded</span>
                   </div>
                   <div>
-                    <span className="block font-bold text-amber-500 font-display">
+                    <span className="block font-bold text-teal-500 font-display">
                       Typing-iFa Official
                     </span>
                     <span className="text-[10px]">Academy Instructor</span>
@@ -364,7 +364,7 @@ export const SpeedTest: React.FC<{ onBack: () => void }> = ({ onBack }) => {
             <div className="flex flex-wrap items-center justify-center gap-3 print:hidden">
               <button
                 onClick={handlePrint}
-                className="flex items-center gap-2 px-6 py-3 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold shadow-md shadow-amber-300/50 transition-all transform hover:-translate-y-0.5"
+                className="flex items-center gap-2 px-6 py-3 rounded-2xl bg-teal-400 hover:bg-teal-500 text-slate-900 font-bold shadow-md shadow-teal-300/50 transition-all transform hover:-translate-y-0.5"
               >
                 <Printer className="w-5 h-5" />
                 <span>Print Certificate</span>

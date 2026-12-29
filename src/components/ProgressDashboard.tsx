@@ -56,10 +56,11 @@ export const ProgressDashboard: React.FC<{ onStartLesson: (lessonId: string) => 
   const completedCount = Object.keys(profile.completedLessons).length;
 
   return (
-    <div className="min-h-screen bg-slate-50 py-8 px-4">
+    <div className="academy-page progress-page">
       <div className="max-w-5xl mx-auto space-y-8">
+        <div className="academy-banner relative overflow-hidden"><span className="text-xs font-bold uppercase tracking-[.15em] text-white/80">YOUR LEARNING JOURNEY</span><h1 className="mt-2 font-display font-bold">Your progress.</h1><p className="mt-2">See your milestones, accuracy, best scores and achievements. All saved on this device.</p></div>
         {/* Profile Hero Card */}
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-md relative overflow-hidden">
+        <div className="profile-panel bg-white p-6 sm:p-8 relative overflow-hidden">
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left">
               {/* Avatar circle */}
@@ -93,7 +94,7 @@ export const ProgressDashboard: React.FC<{ onStartLesson: (lessonId: string) => 
                     </select>
                     <button
                       onClick={handleSaveProfile}
-                      className="px-4 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold text-sm shadow-xs"
+                      className="px-4 py-1.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-sm shadow-xs"
                     >
                       Save
                     </button>
@@ -236,7 +237,7 @@ export const ProgressDashboard: React.FC<{ onStartLesson: (lessonId: string) => 
         </div>
 
         {/* Badges & Trophy Hall */}
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-md">
+        <div className="profile-panel bg-white p-6 sm:p-8">
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-2">
               <Trophy className="w-6 h-6 text-amber-500" />
@@ -269,7 +270,7 @@ export const ProgressDashboard: React.FC<{ onStartLesson: (lessonId: string) => 
               </div>
               <button
                 onClick={() => onStartLesson('u1-l1')}
-                className="shrink-0 px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-extrabold text-xs shadow-xs transition-transform active:scale-95"
+                className="shrink-0 px-3.5 py-1.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-extrabold text-xs shadow-xs transition-transform active:scale-95"
               >
                 Start First Lesson →
               </button>
@@ -403,7 +404,7 @@ export const ProgressDashboard: React.FC<{ onStartLesson: (lessonId: string) => 
         </div>
 
         {/* Sound Studio & Reset Utility */}
-        <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-md space-y-4">
+        <div className="profile-panel bg-white p-6 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
             <div className="flex items-center gap-2">
               <Volume2 className="w-5 h-5 text-amber-500" />
@@ -435,7 +436,7 @@ export const ProgressDashboard: React.FC<{ onStartLesson: (lessonId: string) => 
                   onClick={() => soundFx.setTheme(th.id)}
                   className={`px-3 py-1.5 rounded-xl font-bold transition-all ${
                     soundFx.getTheme() === th.id
-                      ? 'bg-amber-400 text-slate-900 shadow-xs'
+                      ? 'bg-teal-700 text-white shadow-xs'
                       : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
                   }`}
                 >

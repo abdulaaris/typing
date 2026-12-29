@@ -15,24 +15,23 @@ export const GamesHub: React.FC<{ onBackToLessons: () => void }> = ({ onBackToLe
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 py-8 px-4">
+    <div className="academy-page games-page">
       <div className="max-w-5xl mx-auto space-y-8">
         {/* Banner */}
-        <div className="bg-gradient-to-r from-purple-500 via-indigo-500 to-sky-500 rounded-3xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden">
+        <div className="academy-banner games-banner relative overflow-hidden">
           <div className="relative z-10 max-w-xl">
             <span className="text-xs font-black uppercase tracking-wider bg-white/20 px-3 py-1 rounded-full inline-block mb-3">
-              Arcade Typing Zone
+              PRACTICE THROUGH PLAY
             </span>
             <h1 className="text-2xl sm:text-4xl font-black leading-tight font-display">
-              Typing Games Arcade
+              Play. Practice. Improve.
             </h1>
             <p className="text-sm sm:text-base opacity-95 mt-2 font-medium">
-              Reinforce muscle memory, finger agility, and typing speed through high-energy,
-              gamified arcade challenges!
+              Build your speed and muscle memory with two interactive keyboard challenges.
             </p>
           </div>
-          <div className="absolute right-6 -bottom-4 text-7xl sm:text-9xl opacity-20 pointer-events-none select-none">
-            🎮
+          <div className="banner-decoration" aria-hidden="true">
+            <Gamepad2 />
           </div>
         </div>
 
@@ -41,10 +40,10 @@ export const GamesHub: React.FC<{ onBackToLessons: () => void }> = ({ onBackToLe
           {/* Game 1: Balloon Pop */}
           <div
             onClick={() => setActiveGame('balloon')}
-            className="group bg-white rounded-3xl p-6 border-2 border-slate-200 hover:border-sky-400 hover:shadow-xl transition-all cursor-pointer flex flex-col justify-between"
+            className="arcade-card group bg-white rounded-3xl p-6 border-2 border-slate-200 hover:border-sky-400 hover:shadow-xl transition-all cursor-pointer flex flex-col justify-between"
           >
             <div>
-              <div className="h-44 rounded-2xl bg-gradient-to-b from-sky-200 to-sky-100 flex items-center justify-center text-7xl shadow-inner mb-5 group-hover:scale-[1.02] transition-transform relative overflow-hidden">
+              <div className="game-art h-44 rounded-2xl bg-gradient-to-b from-sky-200 to-sky-100 flex items-center justify-center text-7xl shadow-inner mb-5 group-hover:scale-[1.02] transition-transform relative overflow-hidden">
                 <span className="animate-cute-bounce">🎈</span>
                 <span className="text-4xl absolute bottom-3 right-6 animate-pulse">☁️</span>
                 <span className="text-3xl absolute top-3 left-6 animate-pulse">☁️</span>
@@ -80,10 +79,10 @@ export const GamesHub: React.FC<{ onBackToLessons: () => void }> = ({ onBackToLe
           {/* Game 2: Space Defender */}
           <div
             onClick={() => setActiveGame('space')}
-            className="group bg-white rounded-3xl p-6 border-2 border-slate-200 hover:border-indigo-400 hover:shadow-xl transition-all cursor-pointer flex flex-col justify-between"
+            className="arcade-card group bg-white rounded-3xl p-6 border-2 border-slate-200 hover:border-indigo-400 hover:shadow-xl transition-all cursor-pointer flex flex-col justify-between"
           >
             <div>
-              <div className="h-44 rounded-2xl bg-gradient-to-b from-slate-950 via-indigo-950 to-slate-900 flex items-center justify-center text-7xl shadow-inner mb-5 group-hover:scale-[1.02] transition-transform relative overflow-hidden">
+              <div className="game-art h-44 rounded-2xl bg-gradient-to-b from-slate-950 via-indigo-950 to-slate-900 flex items-center justify-center text-7xl shadow-inner mb-5 group-hover:scale-[1.02] transition-transform relative overflow-hidden">
                 <span className="animate-cute-bounce">🛸</span>
                 <span className="text-3xl absolute top-4 right-8">☄️</span>
                 <span className="text-2xl absolute bottom-4 left-8 text-cyan-400">⚡</span>

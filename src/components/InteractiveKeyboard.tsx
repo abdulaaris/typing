@@ -40,11 +40,11 @@ export const InteractiveKeyboard: React.FC<InteractiveKeyboardProps> = ({
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto p-3 sm:p-4 bg-slate-800 rounded-3xl shadow-xl border-4 border-slate-700/60 select-none">
+    <div className="keyboard-shell w-full max-w-4xl mx-auto p-3 sm:p-4 select-none">
       {/* Keyboard Grid */}
-      <div className="flex flex-col gap-1.5 sm:gap-2">
+      <div className="keyboard-rows flex flex-col">
         {KEYBOARD_ROWS.map((row, rowIndex) => (
-          <div key={rowIndex} className="flex justify-center gap-1 sm:gap-1.5 w-full">
+          <div key={rowIndex} className="keyboard-row flex justify-center w-full">
             {row.map((key) => {
               const target = isKeyTarget(key);
               const pressed = isKeyPressed(key);
@@ -90,7 +90,7 @@ export const InteractiveKeyboard: React.FC<InteractiveKeyboardProps> = ({
                       onBackspaceClick();
                     }
                   }}
-                  className={`relative flex flex-col items-center justify-center h-10 sm:h-12 md:h-14 rounded-xl border-b-3 transition-all text-xs sm:text-sm font-semibold cursor-default ${widthClass} ${keyBg} ${keyBorder} ${keyText} ${extraClasses}`}
+                  className={`keyboard-key relative flex flex-col items-center justify-center h-10 sm:h-12 md:h-14 rounded-xl border-b-3 transition-all text-xs sm:text-sm font-semibold cursor-default ${widthClass} ${keyBg} ${keyBorder} ${keyText} ${extraClasses}`}
                 >
                   {/* Tactile bumps for F and J home row anchors */}
                   {key.isHomeKey && (
@@ -104,13 +104,14 @@ export const InteractiveKeyboard: React.FC<InteractiveKeyboardProps> = ({
                     </span>
                   )}
 
-                  <span className="leading-tight font-bold">
+                  <span className={"leading-tight font-bold " + (isBackspaceKey ? "backspace-label" : "")}>
                     {key.code === 'Space'
                       ? '— SPACEBAR —'
                       : isBackspaceKey && isMistake
                       ? '⌫ Fix'
                       : key.primary}
                   </span>
+                  {isBackspaceKey && <span className="backspace-short" aria-hidden="true">⌫</span>}
                 </div>
               );
             })}
@@ -119,7 +120,7 @@ export const InteractiveKeyboard: React.FC<InteractiveKeyboardProps> = ({
       </div>
 
       {/* Elementary Finger Color Guide Legend */}
-      <div className="mt-3 pt-2.5 border-t border-slate-700/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div className="keyboard-legend flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex items-center gap-2 text-slate-400 font-medium">
           <span>Finger Zones:</span>
         </div>

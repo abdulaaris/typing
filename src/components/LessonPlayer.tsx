@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useLayoutEffect } from 'react';
 import confetti from 'canvas-confetti';
 import { Lesson, getNextLesson } from '../data/lessonsData';
 import { InteractiveKeyboard } from './InteractiveKeyboard';
@@ -56,6 +56,25 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
 
   const timerRef = useRef<number | null>(null);
   const playerRef = useRef<HTMLDivElement>(null);
+  const textWindowRef = useRef<HTMLDivElement>(null);
+  const charMeasureRef = useRef<HTMLSpanElement>(null);
+  const [pageSize,setPageSize] = useState(48);
+  useLayoutEffect(() => {
+    const region = textWindowRef.current;
+    const cell = charMeasureRef.current;
+    if (!region || !cell) return;
+    const recalculate = () => {
+      const rect = cell.getBoundingClientRect();
+      const gap = parseFloat(getComputedStyle(region).columnGap) || 3;
+      const rows = Math.max(1,Math.floor((region.clientHeight+gap)/(rect.height+gap)));
+      const cols = Math.max(1,Math.floor((region.clientWidth+gap)/(rect.width+gap)));
+      setPageSize(old => old===rows*cols?old:rows*cols);
+    };
+    recalculate();
+    const resize = new ResizeObserver(recalculate);
+    resize.observe(region); resize.observe(cell);
+    return () => resize.disconnect();
+  }, [lesson.id]);
   const studentProfile = getStudentProfile();
 
   // Reset state when lesson changes
@@ -303,15 +322,21 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
 
   const nextLesson = getNextLesson(lesson.id);
   const progressPercent = Math.min(100, Math.round((typedIndex / text.length) * 100));
+  // Long passages advance automatically, while the keyboard and the workspace never scroll.
+  const pageStart = Math.floor(Math.min(typedIndex, Math.max(0,text.length-1)) / pageSize) * pageSize;
+  const pageCount = Math.max(1,Math.ceil(text.length/pageSize));
+  const currentPage = Math.floor(pageStart/pageSize)+1;
+  const visibleText = text.slice(pageStart,pageStart+pageSize);
+
 
   return (
     <div
       ref={playerRef}
       tabIndex={0}
-      className="outline-none focus:outline-none flex flex-col min-h-screen bg-gradient-to-b from-sky-50 via-amber-50/40 to-slate-100 text-slate-800"
+      className="academy-lesson outline-none focus:outline-none flex flex-col min-h-screen text-slate-800"
     >
       {/* Top Header & Controls */}
-      <div className="bg-white border-b border-slate-200/80 px-4 py-3 sticky top-0 z-20 shadow-xs">
+      <div className="lesson-topbar px-4 py-3 sticky top-0 z-20">
         <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
           {/* Back button & Lesson Info */}
           <div className="flex items-center gap-3">
@@ -323,7 +348,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
               <span>Lessons</span>
             </button>
             <div>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-amber-600 block">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-teal-700 block">
                 {lesson.unitTitle}
               </span>
               <h2 className="text-base sm:text-lg font-bold text-slate-900 leading-tight">
@@ -394,14 +419,14 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
       </div>
 
       {/* Progress Track Bar */}
-      <div className="w-full bg-slate-200/80 h-3 relative overflow-visible">
+      <div className="lesson-track w-full relative overflow-visible">
         <div
-          className="h-full bg-gradient-to-r from-amber-400 via-emerald-400 to-sky-500 transition-all duration-200 rounded-r-full"
+          className="h-full bg-gradient-to-r from-teal-400 via-emerald-500 to-teal-600 transition-all duration-200 rounded-r-full"
           style={{ width: `${progressPercent}%` }}
         />
         {/* Animated mascot avatar running on top of track */}
         <div
-          className="absolute -top-3 transition-all duration-200 pointer-events-none transform -translate-x-1/2 flex items-center justify-center text-lg filter drop-shadow-sm"
+          className="progress-mascot absolute -top-3 transition-all duration-200 pointer-events-none transform -translate-x-1/2 flex items-center justify-center text-lg filter drop-shadow-sm"
           style={{ left: `${Math.min(97, Math.max(3, progressPercent))}%` }}
         >
           {studentProfile.avatar}
@@ -409,9 +434,9 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
       </div>
 
       {/* Main Typing Playfield */}
-      <div className="flex-1 max-w-5xl w-full mx-auto px-4 py-4 sm:py-6 flex flex-col justify-between gap-4">
+      <div className="lesson-workspace">
         {/* Kid Teacher Tip Card */}
-        <div className="bg-amber-100/70 border border-amber-200 rounded-2xl p-3 sm:px-4 flex items-center justify-between gap-3 text-xs sm:text-sm text-amber-900 shadow-xs">
+        <div className="lesson-tip rounded-2xl p-3 sm:px-4 flex items-center justify-between gap-3 text-xs sm:text-sm text-amber-900 shadow-xs">
           <div className="flex items-center gap-2.5">
             <span className="text-xl">💡</span>
             <div>
@@ -426,16 +451,18 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
           )}
         </div>
 
-        {/* Text Display Canvas with Typing.com Style Continuous Fill */}
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border-2 border-slate-200/90 shadow-md flex flex-col justify-center min-h-[175px] sm:min-h-[200px] relative overflow-hidden">
+        <div className="lesson-lab">
+        {/* Fixed-size practice canvas automatically advances its text page */}
+        <div className="lesson-copy relative overflow-hidden">
+          <div className="lesson-copy-heading"><span>TYPE THE HIGHLIGHTED KEY</span><span>PAGE {currentPage} / {pageCount}</span></div>
           {/* Subtle background watermark */}
-          <div className="absolute right-4 bottom-2 text-slate-100 font-black text-6xl select-none pointer-events-none">
+          <div className="lesson-watermark absolute right-4 bottom-2 text-slate-100 font-black text-6xl select-none pointer-events-none">
             {lesson.gradeLevel}
           </div>
 
           {/* Active Mistake Red Alert Banner */}
           {mistakeIndex === typedIndex && (
-            <div className="mb-4 p-3 bg-red-500 text-white rounded-2xl flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm font-bold shadow-lg animate-wiggle">
+            <div className="lesson-error p-2 bg-red-500 text-white rounded-lg flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm font-bold shadow-lg animate-wiggle">
               <div className="flex items-center gap-2">
                 <span className="text-xl">⚠️</span>
                 <span>
@@ -452,8 +479,10 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
           )}
 
           {/* Character-by-character filled stream */}
-          <div className="text-2xl sm:text-3xl md:text-4xl font-mono leading-relaxed tracking-wider break-words select-none flex flex-wrap items-center gap-y-2">
-            {text.split('').map((char, index) => {
+          <div ref={textWindowRef} className="lesson-text-window" aria-label="Current typing practice text">
+            <span className="lesson-char-measure" ref={charMeasureRef} aria-hidden="true">m</span>
+            {visibleText.split('').map((char, localIndex) => {
+              const index=pageStart+localIndex;
               const isTyped = index < typedIndex;
               const isCurrent = index === typedIndex;
               const isError = index === mistakeIndex;
@@ -474,14 +503,14 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                   charStyle = 'bg-red-500 text-white font-black ring-4 ring-red-300 shadow-md animate-wiggle border-b-2 border-red-700 z-10 scale-105';
                 } else {
                   // Current target waiting for input
-                  charStyle = 'bg-amber-300 text-slate-900 font-black ring-4 ring-amber-100 shadow-xs border-b-4 border-amber-500 animate-pulse z-10';
+                  charStyle = 'bg-teal-200 text-slate-900 font-black ring-4 ring-teal-100 shadow-xs border-b-4 border-teal-500 animate-pulse z-10';
                 }
               }
 
               return (
                 <span
                   key={index}
-                  className={`inline-flex items-center justify-center min-w-[20px] sm:min-w-[26px] h-9 sm:h-12 px-1 rounded-sm mx-[0.5px] transition-all duration-75 ${charStyle}`}
+                  className={`lesson-char transition-all duration-75 ${charStyle}`}
                 >
                   {char === ' ' ? (isCurrent ? '␣' : '\u00A0') : char}
                 </span>
@@ -490,7 +519,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
           </div>
 
           {/* Instruction prompt below text */}
-          <div className="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+          <div className="lesson-copy-footer">
             <span>
               {typedIndex === 0
                 ? '👉 Start typing on your keyboard to fill each letter!'
@@ -513,12 +542,10 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
           </div>
         </div>
 
-        {/* Interactive Hands Guide & Keyboard */}
-        <div className="space-y-4">
-          <HandsGuide
-            activeFinger={currentFinger}
-            targetKey={currentTargetChar}
-          />
+        {/* Compact hand guide sits alongside the full typing canvas on desktop. */}
+          <HandsGuide activeFinger={currentFinger} targetKey={currentTargetChar} />
+        </div>
+        {/* Keyboard is permanently anchored to the bottom of the workspace. */}
           <InteractiveKeyboard
             targetKey={currentTargetChar}
             lastPressedKey={lastPressedKey}
@@ -526,13 +553,12 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
             activeFinger={currentFinger}
             onBackspaceClick={handleBackspaceClick}
           />
-        </div>
       </div>
 
       {/* Completion Modal Celebration */}
       {isCompleted && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl border-4 border-amber-300 text-center animate-cute-bounce">
+          <div className="lesson-completion bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl border border-slate-200 text-center">
             {/* Mascot & Stars */}
             <div className="text-5xl sm:text-6xl mb-2">{studentProfile.avatar}</div>
             <h3 className="text-2xl sm:text-3xl font-black text-slate-900">
@@ -589,7 +615,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
               {nextLesson && (
                 <button
                   onClick={() => onSelectLesson(nextLesson)}
-                  className="flex-1 py-3 px-4 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold shadow-md shadow-amber-300/50 flex items-center justify-center gap-2 transition-all transform hover:-translate-y-0.5"
+                  className="flex-1 py-3 px-4 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold shadow-md shadow-amber-300/50 flex items-center justify-center gap-2 transition-all transform hover:-translate-y-0.5"
                 >
                   <span>Next Lesson</span>
                   <ArrowRight className="w-4 h-4" />

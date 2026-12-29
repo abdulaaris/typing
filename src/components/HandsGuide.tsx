@@ -18,9 +18,10 @@ export const HandsGuide: React.FC<HandsGuideProps> = ({ activeFinger, targetKey 
   const activeColor = activeFinger ? FINGER_COLORS[activeFinger] : null;
 
   return (
-    <div className="flex flex-col items-center justify-center p-3 bg-white/80 backdrop-blur rounded-2xl border border-slate-200/80 shadow-xs">
+    <div className="lesson-hands flex flex-col items-center justify-center p-3 bg-white/80 backdrop-blur rounded-2xl border border-slate-200/80 shadow-xs">
+      <span className="hands-kicker">FINGER GUIDE</span>
       {/* Current Instruction Banner */}
-      <div className="flex items-center gap-2 mb-2 text-sm font-medium">
+      <div className="hands-label flex flex-wrap justify-center items-center gap-2 mb-2 text-sm font-medium">
         <span className="text-slate-500">Press key:</span>
         <span className="inline-flex items-center justify-center min-w-7 h-7 px-2 bg-slate-900 text-white font-mono font-bold text-sm rounded-lg shadow-xs">
           {targetKey === ' ' ? 'SPACE' : targetKey}
@@ -36,7 +37,7 @@ export const HandsGuide: React.FC<HandsGuideProps> = ({ activeFinger, targetKey 
       </div>
 
       {/* Side-by-side Hands SVG */}
-      <div className="flex items-center justify-center gap-6 sm:gap-12 w-full max-w-md px-2">
+      <div className="hands-diagram flex items-center justify-center gap-4 w-full px-2">
         {/* Left Hand */}
         <div className="flex flex-col items-center">
           <svg
