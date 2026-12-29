@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Navbar } from './components/Navbar';
 import { LandingPage } from './components/LandingPage';
 import { CurriculumView } from './components/CurriculumView';
@@ -18,6 +18,8 @@ export type ActiveTab = 'home' | 'lessons' | 'games' | 'test' | 'profile';
 export default function App() {
   const [currentTab, setCurrentTab] = useState<ActiveTab>('home');
   const [activeLesson, setActiveLesson] = useState<Lesson | null>(null);
+
+  useEffect(() => { window.scrollTo(0, 0); }, [currentTab, activeLesson?.id]);
 
   // Jump into a lesson
   const handleSelectLesson = (lesson: Lesson) => {
@@ -51,7 +53,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-800">
+    <div className="academy-app min-h-screen flex flex-col">
       <Navbar
         currentTab={currentTab}
         onSelectTab={(tab) => {
