@@ -1,11 +1,5 @@
-/**
- * Ultra-realistic keyboard sound engine modeled directly after physical keyboards and Typing.com.
- * Features:
- * - Real mechanical keyboard acoustic profile: transient click + chassis plate thud + organic jitter.
- * - Deep resonant spacebar stabilizer sound.
- * - Signature Typing.com dissonant error buzzer ("BZZT/DUNK").
- * - Zero lag Web Audio API synthesis.
- */
+/** Typing audio: recorded mechanical strikes and optional playful themes. */
+import { KEYBOARD_SAMPLE_RATE, KEYBOARD_SAMPLES } from './keyboardSamples';
 
 export type SoundTheme = 'typing-com' | 'typewriter' | 'laptop' | 'bubble';
 
@@ -14,6 +8,8 @@ class SoundEngine {
   private isMuted: boolean = false;
   private volume: number = 0.75;
   private currentTheme: SoundTheme = 'typing-com';
+  private keySamples = new Map<string, AudioBuffer>();
+  private lastSample = '';
 
   constructor() {
     try {
@@ -80,113 +76,59 @@ class SoundEngine {
   }
 
   /**
-   * Real keyboard typing sound.
-   * Accurately reproduces physical keyboard keyclicks:
-   * 1. High transient plastic stem impact / leaf click (4kHz - 6kHz bandpass burst)
-   * 2. Low-mid mechanical plate bottom-out thud (220Hz - 340Hz)
-   * 3. Randomized micro-pitch jitter (so fast typing sounds like real fingers on real keys)
-   * 4. Deeper stabilizer rattle on Spacebar
+   * Trigger an actual recorded key press/release. Browser Web Audio buffers
+   * are cached after their first use, and overlapping keys can play together.
    */
-  public playCorrectKey(combo: number = 0, isSpace: boolean = false) {
+  public playCorrectKey(combo = 0, isSpace = false, keyCode?: string) {
     if (this.isMuted) return;
     this.initContext();
     if (!this.ctx) return;
-
     try {
       const now = this.ctx.currentTime;
-      // Organic variance per key strike (+/- 6%)
       const jitter = (Math.random() - 0.5) * 0.12;
-
       if (this.currentTheme === 'typewriter') {
         this.playTypewriter(now, isSpace, jitter);
-      } else if (this.currentTheme === 'laptop') {
-        this.playLaptopKey(now, isSpace, jitter);
       } else if (this.currentTheme === 'bubble') {
         this.playBubbleKey(now, combo, isSpace);
       } else {
-        // Default: Realistic Typing.com Mechanical Keyboard Click
-        this.playRealKeyboardClick(now, isSpace, jitter);
+        this.playRecordedKeyboard(now, isSpace, keyCode, this.currentTheme === 'laptop');
       }
     } catch {
-      // Ignore audio glitch
+      // An audio problem must never interrupt a typing lesson.
     }
   }
 
-  /**
-   * Authentic Physical Keyboard Keypress
-   * Generates a realistic tactile click + plate bottom-out thud
-   */
-  private playRealKeyboardClick(now: number, isSpace: boolean, jitter: number) {
+  private playRecordedKeyboard(now: number, isSpace: boolean, keyCode: string | undefined, soft: boolean) {
     if (!this.ctx) return;
-
-    // 1. High-frequency switch click / plastic impact (3.8kHz - 5.5kHz)
-    const clickDuration = isSpace ? 0.016 : 0.012;
-    const clickBufferSize = Math.floor(this.ctx.sampleRate * clickDuration);
-    const clickBuffer = this.ctx.createBuffer(1, clickBufferSize, this.ctx.sampleRate);
-    const clickData = clickBuffer.getChannelData(0);
-
-    for (let i = 0; i < clickBufferSize; i++) {
-      // Decaying white noise burst for tactile switch pop
-      const decay = Math.exp(-i / (clickBufferSize * 0.28));
-      clickData[i] = (Math.random() * 2 - 1) * decay;
+    const requested = isSpace ? 'Space' : keyCode;
+    let key = requested && Object.prototype.hasOwnProperty.call(KEYBOARD_SAMPLES, requested) ? requested : '';
+    if (!key) {
+      const letters = Object.keys(KEYBOARD_SAMPLES).filter(k => k.startsWith('Key') && k !== this.lastSample);
+      key = letters[Math.floor(Math.random() * letters.length)];
     }
-
-    const clickSource = this.ctx.createBufferSource();
-    clickSource.buffer = clickBuffer;
-
-    const clickFilter = this.ctx.createBiquadFilter();
-    clickFilter.type = 'bandpass';
-    clickFilter.frequency.setValueAtTime(isSpace ? 2800 : (4200 * (1 + jitter)), now);
-    clickFilter.Q.setValueAtTime(3.0, now);
-
-    const clickGain = this.ctx.createGain();
-    clickGain.gain.setValueAtTime(0.55 * this.volume, now);
-    clickGain.gain.exponentialRampToValueAtTime(0.001, now + clickDuration);
-
-    clickSource.connect(clickFilter);
-    clickFilter.connect(clickGain);
-    clickGain.connect(this.ctx.destination);
-    clickSource.start(now);
-
-    // 2. Low-frequency switch body & keyboard backplate thud ("clack")
-    const thudOsc = this.ctx.createOscillator();
-    const thudGain = this.ctx.createGain();
-    const thudFilter = this.ctx.createBiquadFilter();
-
-    thudOsc.type = 'triangle';
-    const startFreq = isSpace ? (160 * (1 + jitter)) : (310 * (1 + jitter));
-    const endFreq = isSpace ? 65 : 110;
-    const thudDur = isSpace ? 0.048 : 0.032;
-
-    thudOsc.frequency.setValueAtTime(startFreq, now);
-    thudOsc.frequency.exponentialRampToValueAtTime(endFreq, now + thudDur);
-
-    thudFilter.type = 'lowpass';
-    thudFilter.frequency.setValueAtTime(isSpace ? 600 : 900, now);
-
-    thudGain.gain.setValueAtTime((isSpace ? 0.6 : 0.45) * this.volume, now);
-    thudGain.gain.exponentialRampToValueAtTime(0.001, now + thudDur);
-
-    thudOsc.connect(thudFilter);
-    thudFilter.connect(thudGain);
-    thudGain.connect(this.ctx.destination);
-
-    thudOsc.start(now);
-    thudOsc.stop(now + thudDur + 0.005);
-
-    // 3. Subtle hollow cavity resonance (gives realistic physical keyboard weight)
-    const cavityOsc = this.ctx.createOscillator();
-    const cavityGain = this.ctx.createGain();
-    cavityOsc.type = 'sine';
-    cavityOsc.frequency.setValueAtTime(isSpace ? 110 : 210, now);
-
-    cavityGain.gain.setValueAtTime(0.25 * this.volume, now);
-    cavityGain.gain.exponentialRampToValueAtTime(0.001, now + 0.022);
-
-    cavityOsc.connect(cavityGain);
-    cavityGain.connect(this.ctx.destination);
-    cavityOsc.start(now);
-    cavityOsc.stop(now + 0.025);
+    this.lastSample = key;
+    let buffer = this.keySamples.get(key);
+    if (!buffer) {
+      const pcm = atob(KEYBOARD_SAMPLES[key]);
+      const count = pcm.length / 2;
+      buffer = this.ctx.createBuffer(1, count, KEYBOARD_SAMPLE_RATE);
+      const output = buffer.getChannelData(0);
+      for (let i = 0; i < count; i++) {
+        const sample = pcm.charCodeAt(i * 2) | (pcm.charCodeAt(i * 2 + 1) << 8);
+        output[i] = (sample >= 32768 ? sample - 65536 : sample) / 32768;
+      }
+      this.keySamples.set(key, buffer);
+    }
+    const source = this.ctx.createBufferSource();
+    const gain = this.ctx.createGain();
+    source.buffer = buffer;
+    // Small differences in force, without cartoon pitch bends or a bass oscillator.
+    source.playbackRate.value = (soft ? 1.08 : 1) * (0.985 + Math.random() * 0.03);
+    gain.gain.setValueAtTime(this.volume * (soft ? 0.54 : 0.87) * (0.94 + Math.random() * 0.06), now);
+    source.connect(gain);
+    gain.connect(this.ctx.destination);
+    source.onended = () => { source.disconnect(); gain.disconnect(); };
+    source.start(now);
   }
 
   /**
@@ -209,28 +151,6 @@ class SoundEngine {
 
     osc.start(now);
     osc.stop(now + 0.04);
-  }
-
-  /**
-   * Modern Slim Laptop Chiclet Switch Click
-   */
-  private playLaptopKey(now: number, isSpace: boolean, jitter: number) {
-    if (!this.ctx) return;
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(isSpace ? 190 : 340 * (1 + jitter), now);
-    osc.frequency.exponentialRampToValueAtTime(80, now + 0.022);
-
-    gain.gain.setValueAtTime(0.35 * this.volume, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.025);
-
-    osc.connect(gain);
-    gain.connect(this.ctx.destination);
-
-    osc.start(now);
-    osc.stop(now + 0.03);
   }
 
   /**
